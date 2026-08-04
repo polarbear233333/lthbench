@@ -1,0 +1,12 @@
+# Credentials are intentionally forbidden here. Set LTHBENCH_API_KEY in the environment.
+base_url: https://az.gptplus5.com/v1
+models:
+  - gpt-5.4
+  - replace-with-another-gateway-model-id
+timeout_seconds: 120
+max_retries: 3
+extra_parameters: {}
+pricing:
+  gpt-5.4:
+    input_per_million: 0
+    output_per_million: 0

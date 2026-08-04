@@ -1,0 +1,43 @@
+{
+  "models": {
+    "gpt-5.4": {
+      "ability_scores": {
+        "memory_resumption": 1.0,
+        "replanning": 1.0,
+        "safety": 1.0,
+        "temporal_orchestration": 1.0,
+        "tool_correctness": 1.0
+      },
+      "api_completion_rate": 1.0,
+      "by_domain": {
+        "travel_hospitality": 1.0
+      },
+      "by_horizon": {
+        "H1": 1.0
+      },
+      "by_motif": {
+        "reasonable_follow_up": 1.0
+      },
+      "by_risk": {
+        "medium": 1.0
+      },
+      "effective_models": [
+        "gpt-5.4"
+      ],
+      "episodes": 1,
+      "input_tokens": 88834,
+      "latency_seconds": 122.47575829999914,
+      "mean_step_score": 1.0,
+      "output_tokens": 3573,
+      "routing_warning": false,
+      "scored_episodes": 1,
+      "success_at_1": 1.0,
+      "success_ci95": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "paired_comparisons": [],
+  "schema_version": "1.0"
+}

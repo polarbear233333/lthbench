@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lthbench"
+version = "0.1.0"
+description = "Deterministic long-time-horizon benchmark for OpenAI-compatible chat models"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["openai>=1.40.0"]
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+lthbench = "lthbench.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/lthbench/tasks" = [
+  "tasks/catalog.json",
+  "tasks/catalog_hard.json",
+  "tasks/catalog_extreme.json",
+  "tasks/catalog.schema.json",
+  "tasks/task.schema.json",
+  "tasks/taxonomy.json",
+]
+
+[tool.ruff]
+line-length = 100

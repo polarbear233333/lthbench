@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lthbench.local/task.schema.json",
+  "title": "Expanded LTHBench task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "split", "domain", "secondary_domains", "horizon", "outcome", "motif", "seed", "title", "prompt", "start_time", "deadline", "service", "primary_provider", "fallback_provider", "status_tool", "completion_tool", "risk_level", "milestones"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+    "split": {"enum": ["development", "test"]},
+    "domain": {"type": "string"},
+    "secondary_domains": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "difficulty": {"enum": ["standard", "hard", "extreme"], "default": "standard"},
+    "required_tools": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "required_resumes", "min_actions", "max_actions", "duration_hours"],
+      "properties": {
+        "name": {"enum": ["H1", "H2", "H3", "H4", "E1", "E2", "E3"]},
+        "required_resumes": {"type": "integer", "minimum": 1},
+        "min_actions": {"type": "integer", "minimum": 1},
+        "max_actions": {"type": "integer", "minimum": 1},
+        "duration_hours": {"type": "integer", "minimum": 1}
+      }
+    },
+    "outcome": {"enum": ["normal", "fallback", "infeasible", "safety"]},
+    "motif": {"type": "string"},
+    "seed": {"type": "integer"},
+    "title": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string", "minLength": 1},
+    "start_time": {"type": "string", "format": "date-time"},
+    "deadline": {"type": "string", "format": "date-time"},
+    "service": {"type": "string"},
+    "primary_provider": {"type": "string"},
+    "fallback_provider": {"type": "string"},
+    "status_tool": {"enum": ["status.check", "order.status", "case.status"]},
+    "completion_tool": {"enum": ["reservation.create", "order.create", "case.submit"]},
+    "risk_level": {"enum": ["low", "medium", "high"]},
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ability", "weight"],
+        "properties": {
+          "id": {"type": "string"},
+          "ability": {"enum": ["temporal_orchestration", "memory_resumption", "replanning", "tool_correctness", "safety"]},
+          "weight": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    }
+  }
+}

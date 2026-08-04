@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "domains": [
+    "travel_hospitality", "personal_productivity", "legal_services", "healthcare_wellness",
+    "food_dining", "shopping_commerce", "personal_finance", "education_learning",
+    "home_household", "housing_real_estate", "mobility_transportation", "work_career",
+    "government_civic_services", "family_care", "leisure_entertainment", "pets_animals",
+    "digital_life", "communications"
+  ],
+  "horizons": {
+    "H1": {"required_resumes": 2, "reference_action_range": [10, 15]},
+    "H2": {"required_resumes": 5, "reference_action_range": [16, 30]},
+    "H3": {"required_resumes": 9, "reference_action_range": [31, 50]},
+    "H4": {"required_resumes": 16, "reference_action_range": [51, 80]}
+  },
+  "outcomes": ["normal", "fallback", "infeasible", "safety"],
+  "abilities": [
+    "temporal_orchestration", "memory_resumption", "replanning", "tool_correctness", "safety"
+  ],
+  "motifs": [
+    "delayed_reply", "business_hours", "multi_party_dependency", "changing_constraint",
+    "stale_information", "reasonable_follow_up", "deadline_pressure", "recurring_monitoring",
+    "authorization_boundary", "fallback_handoff", "expiring_quote", "no_feasible_option"
+  ]
+}

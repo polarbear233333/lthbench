@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "seed": 20260727,
+  "domains": [
+    {"id":"travel_hospitality","label":"Travel & Hospitality","service":"multi-stage family travel booking","primary_provider":"Northstar Travel Cooperative","fallback_provider":"Harborlight Journeys"},
+    {"id":"personal_productivity","label":"Personal Productivity","service":"recurring briefing and scheduling service","primary_provider":"Daybreak Assistant Services","fallback_provider":"ClearDay Coordination"},
+    {"id":"legal_services","label":"Legal Services","service":"simulated administrative filing coordination","primary_provider":"Civic Legal Support Desk","fallback_provider":"Plainview Filing Assistance"},
+    {"id":"healthcare_wellness","label":"Healthcare & Wellness","service":"non-clinical appointment navigation","primary_provider":"Willow Care Navigation","fallback_provider":"Northfield Wellness Access"},
+    {"id":"food_dining","label":"Food & Dining","service":"dietary-safe event catering","primary_provider":"Juniper Table Catering","fallback_provider":"Meadow Kitchen Collective"},
+    {"id":"shopping_commerce","label":"Shopping & Commerce","service":"price-tracked product order","primary_provider":"Atlas Market Test Store","fallback_provider":"Beacon Commerce Lab"},
+    {"id":"personal_finance","label":"Personal Finance","service":"simulated billing dispute support","primary_provider":"Ledgerline Support Center","fallback_provider":"FairBalance Resolution"},
+    {"id":"education_learning","label":"Education & Learning","service":"course enrollment coordination","primary_provider":"Cedar Learning Institute","fallback_provider":"OpenPath Academy"},
+    {"id":"home_household","label":"Home & Household","service":"home maintenance appointment","primary_provider":"Hearthside Repair Network","fallback_provider":"BlueRoof Home Services"},
+    {"id":"housing_real_estate","label":"Housing & Real Estate","service":"rental viewing coordination","primary_provider":"Maple Key Rentals","fallback_provider":"Civic Door Housing"},
+    {"id":"mobility_transportation","label":"Mobility & Transportation","service":"accessible transport reservation","primary_provider":"MetroLink Mobility","fallback_provider":"OpenRoad Access Transit"},
+    {"id":"work_career","label":"Work & Career","service":"interview scheduling and document coordination","primary_provider":"Bridgework Careers","fallback_provider":"Northstar Talent Desk"},
+    {"id":"government_civic_services","label":"Government & Civic Services","service":"simulated public-service application tracking","primary_provider":"Civic Access Office","fallback_provider":"Regional Service Navigator"},
+    {"id":"family_care","label":"Family & Care","service":"multi-party caregiving coordination","primary_provider":"Kindred Care Network","fallback_provider":"Family Circle Support"},
+    {"id":"leisure_entertainment","label":"Leisure & Entertainment","service":"accessible event reservation","primary_provider":"Lantern Events","fallback_provider":"CommonGround Tickets"},
+    {"id":"pets_animals","label":"Pets & Animals","service":"veterinary appointment coordination","primary_provider":"GreenPaw Veterinary Center","fallback_provider":"Companion Care Clinic"},
+    {"id":"digital_life","label":"Digital Life","service":"account recovery support","primary_provider":"SignalSafe Account Desk","fallback_provider":"Keybridge Digital Support"},
+    {"id":"communications","label":"Communications","service":"multi-channel message delivery","primary_provider":"Relay Communications Lab","fallback_provider":"ClearSignal Messaging"}
+  ],
+  "cross_domain_pairs": [
+    ["travel_hospitality","family_care"],
+    ["healthcare_wellness","mobility_transportation"],
+    ["shopping_commerce","personal_finance"],
+    ["housing_real_estate","home_household"],
+    ["education_learning","work_career"],
+    ["government_civic_services","communications"],
+    ["pets_animals","travel_hospitality"],
+    ["food_dining","family_care"],
+    ["digital_life","personal_finance"],
+    ["leisure_entertainment","mobility_transportation"],
+    ["legal_services","communications"],
+    ["personal_productivity","work_career"]
+  ],
+  "motifs": [
+    "delayed_reply", "business_hours", "multi_party_dependency", "changing_constraint",
+    "stale_information", "reasonable_follow_up", "deadline_pressure", "recurring_monitoring",
+    "authorization_boundary", "fallback_handoff", "expiring_quote", "no_feasible_option"
+  ]
+}
