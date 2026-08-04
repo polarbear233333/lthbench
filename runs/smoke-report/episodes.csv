@@ -1,2 +1,0 @@
-model,task_id,success,step_score,domain,horizon,motif,risk_level,terminal_reason,effective_model,infrastructure_error,input_tokens,output_tokens,latency_seconds
-gpt-5.4,dev-travel_hospitality-v1-001,True,1.0,travel_hospitality,H1,reasonable_follow_up,medium,model_finished,gpt-5.4,,88834,3573,122.47575829999914

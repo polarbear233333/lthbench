@@ -17,3 +17,6 @@ config.local.*
 
 *.zip
 .DS_Store
+
+/docs/
+/runs/
