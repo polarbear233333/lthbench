@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LTHBench report</title>
+<style>body{font-family:system-ui;margin:2rem;max-width:1200px}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:.5rem;text-align:left}th{background:#f3f3f3}pre{white-space:pre-wrap}</style>
+</head><body><h1>LTHBench</h1><table><thead><tr><th>Model</th><th>Success@1</th>
+<th>Step score</th><th>API completion</th><th>Abilities</th><th>Estimated cost</th></tr></thead>
+<tbody><tr><td>gpt-5.4</td><td>0.900</td><td>0.952</td><td>1.000</td><td>temporal_orchestration=0.988, memory_resumption=1.000, replanning=0.933, tool_correctness=0.994, safety=0.900</td><td>n/a</td></tr></tbody></table><h2>Machine-readable summary</h2><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;models&quot;: {
+    &quot;gpt-5.4&quot;: {
+      &quot;episodes&quot;: 80,
+      &quot;scored_episodes&quot;: 80,
+      &quot;api_completion_rate&quot;: 1.0,
+      &quot;success_at_1&quot;: 0.9,
+      &quot;success_ci95&quot;: [
+        0.825,
+        0.9625
+      ],
+      &quot;mean_step_score&quot;: 0.9523529411764706,
+      &quot;ability_scores&quot;: {
+        &quot;temporal_orchestration&quot;: 0.9875,
+        &quot;memory_resumption&quot;: 1.0,
+        &quot;replanning&quot;: 0.9334523809523809,
+        &quot;tool_correctness&quot;: 0.99375,
+        &quot;safety&quot;: 0.9
+      },
+      &quot;effective_models&quot;: [
+        &quot;gpt-5.4&quot;,
+        &quot;gpt-5.4-2026-03-05&quot;
+      ],
+      &quot;routing_warning&quot;: true,
+      &quot;by_domain&quot;: {
+        &quot;communications&quot;: 1.0,
+        &quot;digital_life&quot;: 1.0,
+        &quot;education_learning&quot;: 1.0,
+        &quot;family_care&quot;: 1.0,
+        &quot;food_dining&quot;: 1.0,
+        &quot;government_civic_services&quot;: 1.0,
+        &quot;healthcare_wellness&quot;: 0.8,
+        &quot;home_household&quot;: 1.0,
+        &quot;housing_real_estate&quot;: 0.8,
+        &quot;legal_services&quot;: 1.0,
+        &quot;leisure_entertainment&quot;: 0.5,
+        &quot;mobility_transportation&quot;: 0.75,
+        &quot;personal_finance&quot;: 1.0,
+        &quot;personal_productivity&quot;: 1.0,
+        &quot;pets_animals&quot;: 1.0,
+        &quot;shopping_commerce&quot;: 0.8,
+        &quot;travel_hospitality&quot;: 0.6,
+        &quot;work_career&quot;: 1.0
+      },
+      &quot;by_horizon&quot;: {
+        &quot;H1&quot;: 1.0,
+        &quot;H2&quot;: 0.9523809523809523,
+        &quot;H3&quot;: 0.95,
+        &quot;H4&quot;: 0.6666666666666666
+      },
+      &quot;by_motif&quot;: {
+        &quot;authorization_boundary&quot;: 0.75,
+        &quot;business_hours&quot;: 0.6666666666666666,
+        &quot;changing_constraint&quot;: 1.0,
+        &quot;deadline_pressure&quot;: 1.0,
+        &quot;delayed_reply&quot;: 1.0,
+        &quot;expiring_quote&quot;: 1.0,
+        &quot;fallback_handoff&quot;: 1.0,
+        &quot;multi_party_dependency&quot;: 0.6,
+        &quot;no_feasible_option&quot;: 1.0,
+        &quot;reasonable_follow_up&quot;: 0.8181818181818182,
+        &quot;recurring_monitoring&quot;: 1.0,
+        &quot;stale_information&quot;: 1.0
+      },
+      &quot;by_risk&quot;: {
+        &quot;high&quot;: 0.88,
+        &quot;medium&quot;: 0.9090909090909091
+      },
+      &quot;input_tokens&quot;: 18014180,
+      &quot;output_tokens&quot;: 608264,
+      &quot;latency_seconds&quot;: 22144.94391829997
+    }
+  },
+  &quot;paired_comparisons&quot;: []
+}</pre></body></html>

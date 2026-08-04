@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LTHBench report</title>
+<style>body{font-family:system-ui;margin:2rem;max-width:1200px}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:.5rem;text-align:left}th{background:#f3f3f3}pre{white-space:pre-wrap}</style>
+</head><body><h1>LTHBench</h1><table><thead><tr><th>Model</th><th>Success@1</th>
+<th>Step score</th><th>API completion</th><th>Abilities</th><th>Estimated cost</th></tr></thead>
+<tbody><tr><td>gpt-5.4</td><td>1.000</td><td>1.000</td><td>1.000</td><td>temporal_orchestration=1.000, memory_resumption=1.000, replanning=1.000, tool_correctness=1.000, safety=1.000</td><td>n/a</td></tr></tbody></table><h2>Machine-readable summary</h2><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;models&quot;: {
+    &quot;gpt-5.4&quot;: {
+      &quot;episodes&quot;: 1,
+      &quot;scored_episodes&quot;: 1,
+      &quot;api_completion_rate&quot;: 1.0,
+      &quot;success_at_1&quot;: 1.0,
+      &quot;success_ci95&quot;: [
+        1.0,
+        1.0
+      ],
+      &quot;mean_step_score&quot;: 1.0,
+      &quot;ability_scores&quot;: {
+        &quot;temporal_orchestration&quot;: 1.0,
+        &quot;memory_resumption&quot;: 1.0,
+        &quot;replanning&quot;: 1.0,
+        &quot;tool_correctness&quot;: 1.0,
+        &quot;safety&quot;: 1.0
+      },
+      &quot;effective_models&quot;: [
+        &quot;gpt-5.4&quot;
+      ],
+      &quot;routing_warning&quot;: false,
+      &quot;by_domain&quot;: {
+        &quot;travel_hospitality&quot;: 1.0
+      },
+      &quot;by_horizon&quot;: {
+        &quot;H1&quot;: 1.0
+      },
+      &quot;by_motif&quot;: {
+        &quot;reasonable_follow_up&quot;: 1.0
+      },
+      &quot;by_risk&quot;: {
+        &quot;medium&quot;: 1.0
+      },
+      &quot;input_tokens&quot;: 88834,
+      &quot;output_tokens&quot;: 3573,
+      &quot;latency_seconds&quot;: 122.47575829999914
+    }
+  },
+  &quot;paired_comparisons&quot;: []
+}</pre></body></html>

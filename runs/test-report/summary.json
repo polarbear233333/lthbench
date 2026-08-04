@@ -1,0 +1,76 @@
+{
+  "models": {
+    "gpt-5.4": {
+      "ability_scores": {
+        "memory_resumption": 1.0,
+        "replanning": 0.9099999999999999,
+        "safety": 0.875,
+        "temporal_orchestration": 0.95,
+        "tool_correctness": 0.975
+      },
+      "api_completion_rate": 1.0,
+      "by_domain": {
+        "communications": 1.0,
+        "digital_life": 0.6666666666666666,
+        "education_learning": 1.0,
+        "family_care": 0.5,
+        "food_dining": 1.0,
+        "government_civic_services": 1.0,
+        "healthcare_wellness": 1.0,
+        "home_household": 1.0,
+        "housing_real_estate": 1.0,
+        "legal_services": 0.6666666666666666,
+        "leisure_entertainment": 1.0,
+        "mobility_transportation": 0.5,
+        "personal_finance": 1.0,
+        "personal_productivity": 1.0,
+        "pets_animals": 1.0,
+        "shopping_commerce": 1.0,
+        "travel_hospitality": 0.5,
+        "work_career": 1.0
+      },
+      "by_horizon": {
+        "H1": 1.0,
+        "H2": 1.0,
+        "H3": 1.0,
+        "H4": 0.5833333333333334
+      },
+      "by_motif": {
+        "authorization_boundary": 1.0,
+        "business_hours": 1.0,
+        "changing_constraint": 1.0,
+        "deadline_pressure": 1.0,
+        "delayed_reply": 1.0,
+        "expiring_quote": 0.8,
+        "fallback_handoff": 0.8,
+        "multi_party_dependency": 0.75,
+        "no_feasible_option": 1.0,
+        "reasonable_follow_up": 1.0,
+        "recurring_monitoring": 1.0,
+        "stale_information": 0.5
+      },
+      "by_risk": {
+        "high": 0.9166666666666666,
+        "medium": 0.8571428571428571
+      },
+      "effective_models": [
+        "gpt-5.4",
+        "gpt-5.4-2026-03-05"
+      ],
+      "episodes": 40,
+      "input_tokens": 9081821,
+      "latency_seconds": 10694.05369339994,
+      "mean_step_score": 0.9326797385620915,
+      "output_tokens": 312685,
+      "routing_warning": true,
+      "scored_episodes": 40,
+      "success_at_1": 0.875,
+      "success_ci95": [
+        0.775,
+        0.975
+      ]
+    }
+  },
+  "paired_comparisons": [],
+  "schema_version": "1.0"
+}
