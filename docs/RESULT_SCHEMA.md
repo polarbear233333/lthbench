@@ -2,7 +2,7 @@
 
 Each JSONL line is one complete episode. Stable top-level fields are:
 
-- `task_id`, `model`, `effective_model`, `split`, `domain`, `horizon`, `motif`, `risk_level`;
+- `task_id`, `model`, `effective_model`, `split`, `difficulty`, `domain`, `horizon`, `motif`, `risk_level`;
 - `success`, `terminal_reason`, `outcome`, `step_score`, `ability_scores`;
 - `metrics`, including protocol/tool/wait/deadline/safety diagnostics;
 - `usage`, `latency_seconds`, and nullable `infrastructure_error`;

@@ -160,9 +160,9 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--catalog")
         command.add_argument(
             "--suite",
-            choices=["all", "development", "test", "hard", "extreme"],
+            choices=["all", "hard", "extreme"],
             default="all",
-            help="hard/extreme load their dedicated catalogs and run all splits",
+            help="all runs the unified suite; hard/extreme run archived source suites",
         )
         command.add_argument("--task-id")
         command.add_argument("--limit", type=int)

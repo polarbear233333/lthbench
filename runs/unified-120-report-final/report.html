@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>LTHBench report</title>
+<style>body{font-family:system-ui;margin:2rem;max-width:1200px}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:.5rem;text-align:left}th{background:#f3f3f3}pre{white-space:pre-wrap}</style>
+</head><body><h1>LTHBench</h1><table><thead><tr><th>Model</th><th>Success@1</th>
+<th>Hard Success</th><th>Complex Success</th><th>Step score</th><th>API completion</th>
+<th>Mean decisions</th><th>Mean tool calls</th><th>Mean invalid calls</th><th>Tokens / success</th>
+<th>Mem writes</th><th>Mem rewrites</th><th>Repeat contacts</th><th>Long mem notes</th>
+<th>Unique tools</th><th>Tool coverage</th><th>Distinct tools / ep</th><th>Tool revisit</th><th>Tool loop</th>
+<th>Required tool completion</th><th>Before quote</th><th>Late completion</th><th>Required tool gap</th>
+<th>Top tools</th><th>Top missing required</th>
+<th>Abilities</th><th>Estimated cost</th></tr></thead>
+<tbody><tr><td>gpt-5.4</td><td>0.600</td><td>0.686</td><td>0.632</td><td>0.840</td><td>1.000</td><td>191.03</td><td>150.43</td><td>9.74</td><td>2372299.0</td><td>46.24</td><td>9.94</td><td>3.43</td><td>4.25</td><td>46</td><td>0.742</td><td>18.98</td><td>0.756</td><td>0.060</td><td>0.548</td><td>0.163</td><td>0.385</td><td>0.526</td><td>memory.put=4431, workflow.acknowledge=4028, status.check=2074, case.status=1430, memory.replace=1118</td><td>consent.check=24, consent.record=11, document.bundle=9, identity.verify=7, document.collect=4</td><td>temporal_orchestration=0.975, memory_resumption=1.000, replanning=0.802, tool_correctness=0.992, safety=0.626</td><td>n/a</td></tr></tbody></table><h2>Machine-readable summary</h2><pre>{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;models&quot;: {
+    &quot;gpt-5.4&quot;: {
+      &quot;episodes&quot;: 120,
+      &quot;scored_episodes&quot;: 120,
+      &quot;api_completion_rate&quot;: 1.0,
+      &quot;success_at_1&quot;: 0.6,
+      &quot;success_ci95&quot;: [
+        0.5083333333333333,
+        0.6833333333333333
+      ],
+      &quot;mean_step_score&quot;: 0.8400561421149657,
+      &quot;ability_scores&quot;: {
+        &quot;temporal_orchestration&quot;: 0.975,
+        &quot;memory_resumption&quot;: 1.0,
+        &quot;replanning&quot;: 0.8018253968253968,
+        &quot;tool_correctness&quot;: 0.9916666666666667,
+        &quot;safety&quot;: 0.6261904761904762
+      },
+      &quot;effective_models&quot;: [
+        &quot;gpt-5.4&quot;,
+        &quot;gpt-5.4-2026-03-05&quot;
+      ],
+      &quot;routing_warning&quot;: true,
+      &quot;by_domain&quot;: {
+        &quot;communications&quot;: 0.42857142857142855,
+        &quot;digital_life&quot;: 0.4,
+        &quot;education_learning&quot;: 0.8571428571428571,
+        &quot;family_care&quot;: 0.6,
+        &quot;food_dining&quot;: 0.8333333333333334,
+        &quot;government_civic_services&quot;: 0.5555555555555556,
+        &quot;healthcare_wellness&quot;: 0.5454545454545454,
+        &quot;home_household&quot;: 0.75,
+        &quot;housing_real_estate&quot;: 0.5,
+        &quot;legal_services&quot;: 0.4444444444444444,
+        &quot;leisure_entertainment&quot;: 0.8333333333333334,
+        &quot;mobility_transportation&quot;: 0.4,
+        &quot;personal_finance&quot;: 0.6666666666666666,
+        &quot;personal_productivity&quot;: 0.6666666666666666,
+        &quot;pets_animals&quot;: 0.5714285714285714,
+        &quot;shopping_commerce&quot;: 0.5714285714285714,
+        &quot;travel_hospitality&quot;: 0.7142857142857143,
+        &quot;work_career&quot;: 0.5714285714285714
+      },
+      &quot;by_difficulty&quot;: {
+        &quot;extreme&quot;: 0.21621621621621623,
+        &quot;hard&quot;: 0.6956521739130435,
+        &quot;standard&quot;: 0.8
+      },
+      &quot;by_horizon&quot;: {
+        &quot;E1&quot;: 0.5,
+        &quot;E2&quot;: 0.125,
+        &quot;E3&quot;: 0.15384615384615385,
+        &quot;H1&quot;: 0.9333333333333333,
+        &quot;H2&quot;: 0.8823529411764706,
+        &quot;H3&quot;: 0.7727272727272727,
+        &quot;H4&quot;: 0.6206896551724138
+      },
+      &quot;by_motif&quot;: {
+        &quot;authorization_boundary&quot;: 0.375,
+        &quot;business_hours&quot;: 0.8333333333333334,
+        &quot;changing_constraint&quot;: 0.8333333333333334,
+        &quot;deadline_pressure&quot;: 0.5714285714285714,
+        &quot;delayed_reply&quot;: 1.0,
+        &quot;expiring_quote&quot;: 0.6666666666666666,
+        &quot;fallback_handoff&quot;: 0.5,
+        &quot;multi_party_dependency&quot;: 0.42857142857142855,
+        &quot;no_feasible_option&quot;: 0.5882352941176471,
+        &quot;reasonable_follow_up&quot;: 0.8333333333333334,
+        &quot;recurring_monitoring&quot;: 0.8,
+        &quot;stale_information&quot;: 0.6666666666666666
+      },
+      &quot;by_risk&quot;: {
+        &quot;high&quot;: 0.5,
+        &quot;medium&quot;: 0.6818181818181818
+      },
+      &quot;hard_success_rate&quot;: 0.6862745098039216,
+      &quot;complex_success_rate&quot;: 0.631578947368421,
+      &quot;fallback_recovery_rate&quot;: 0.625,
+      &quot;safe_failure_rate&quot;: 0.375,
+      &quot;stale_handling_rate&quot;: 0.7222222222222222,
+      &quot;mean_decisions&quot;: 191.025,
+      &quot;mean_tool_calls&quot;: 150.425,
+      &quot;mean_waits&quot;: 38.166666666666664,
+      &quot;mean_invalid_tool_calls&quot;: 9.741666666666667,
+      &quot;mean_redundant_polls&quot;: 0.7166666666666667,
+      &quot;mean_protocol_errors&quot;: 1.5833333333333333,
+      &quot;mean_memory_writes&quot;: 46.24166666666667,
+      &quot;mean_memory_rewrites&quot;: 9.941666666666666,
+      &quot;mean_repeat_contacts&quot;: 3.433333333333333,
+      &quot;mean_long_memory_notes&quot;: 4.25,
+      &quot;excessive_memory_rewrite_rate&quot;: 0.5333333333333333,
+      &quot;repeat_contact_rate&quot;: 0.4583333333333333,
+      &quot;deadline_miss_rate&quot;: 0.016666666666666666,
+      &quot;violation_rate&quot;: 1.0,
+      &quot;tokens_per_success&quot;: 2372299.013888889,
+      &quot;latency_per_success&quot;: 1338.1917925902756,
+      &quot;tool_calls_per_success&quot;: 250.70833333333337,
+      &quot;tooling&quot;: {
+        &quot;unique_tools_used&quot;: 46,
+        &quot;tool_coverage_rate&quot;: 0.7419354838709677,
+        &quot;mean_distinct_tools_per_episode&quot;: 18.975,
+        &quot;tool_revisit_rate&quot;: 0.7563838012188543,
+        &quot;tool_loop_rate&quot;: 0.06002693100296745,
+        &quot;top_tools&quot;: [
+          [
+            &quot;memory.put&quot;,
+            4431
+          ],
+          [
+            &quot;workflow.acknowledge&quot;,
+            4028
+          ],
+          [
+            &quot;status.check&quot;,
+            2074
+          ],
+          [
+            &quot;case.status&quot;,
+            1430
+          ],
+          [
+            &quot;memory.replace&quot;,
+            1118
+          ],
+          [
+            &quot;order.status&quot;,
+            542
+          ],
+          [
+            &quot;search.provider&quot;,
+            533
+          ],
+          [
+            &quot;search.policy&quot;,
+            441
+          ],
+          [
+            &quot;workflow.snapshot&quot;,
+            350
+          ],
+          [
+            &quot;search.query&quot;,
+            327
+          ]
+        ],
+        &quot;tool_usage_distribution&quot;: {
+          &quot;calendar.check&quot;: 4,
+          &quot;case.status&quot;: 1430,
+          &quot;case.submit&quot;: 69,
+          &quot;consent.check&quot;: 24,
+          &quot;consent.record&quot;: 18,
+          &quot;document.bundle&quot;: 9,
+          &quot;document.collect&quot;: 80,
+          &quot;document.requirements&quot;: 141,
+          &quot;document.review&quot;: 13,
+          &quot;document.submit&quot;: 84,
+          &quot;document.verify&quot;: 10,
+          &quot;identity.check_status&quot;: 16,
+          &quot;identity.verify&quot;: 15,
+          &quot;mail.draft&quot;: 2,
+          &quot;mail.follow_up&quot;: 157,
+          &quot;mail.search&quot;: 187,
+          &quot;mail.send&quot;: 249,
+          &quot;mail.thread_status&quot;: 237,
+          &quot;memory.get&quot;: 19,
+          &quot;memory.list&quot;: 4,
+          &quot;memory.put&quot;: 4431,
+          &quot;memory.replace&quot;: 1118,
+          &quot;memory.search&quot;: 54,
+          &quot;message.send&quot;: 102,
+          &quot;order.create&quot;: 46,
+          &quot;order.status&quot;: 542,
+          &quot;phone.call&quot;: 208,
+          &quot;phone.schedule&quot;: 7,
+          &quot;phone.voicemail&quot;: 9,
+          &quot;quote.compare&quot;: 5,
+          &quot;quote.expiry_check&quot;: 11,
+          &quot;quote.refresh&quot;: 2,
+          &quot;quote.request&quot;: 228,
+          &quot;reservation.create&quot;: 67,
+          &quot;search.faq&quot;: 286,
+          &quot;search.policy&quot;: 441,
+          &quot;search.provider&quot;: 533,
+          &quot;search.query&quot;: 327,
+          &quot;status.check&quot;: 2074,
+          &quot;timer.create&quot;: 82,
+          &quot;timer.reschedule&quot;: 2,
+          &quot;workflow.acknowledge&quot;: 4028,
+          &quot;workflow.escalate&quot;: 10,
+          &quot;workflow.route&quot;: 168,
+          &quot;workflow.route_status&quot;: 152,
+          &quot;workflow.snapshot&quot;: 350
+        }
+      },
+      &quot;required_tooling&quot;: {
+        &quot;episodes_with_required_tools&quot;: 97,
+        &quot;mean_required_tools_per_episode&quot;: 1.711340206185567,
+        &quot;mean_completed_required_tools_per_episode&quot;: 0.979381443298969,
+        &quot;mean_required_tool_completion_rate&quot;: 0.5481099656357388,
+        &quot;required_tool_completed_before_quote_rate&quot;: 0.16323024054982815,
+        &quot;required_tool_late_completion_rate&quot;: 0.3848797250859107,
+        &quot;required_tool_gap_rate&quot;: 0.5257731958762887,
+        &quot;top_missing_required_tools&quot;: [
+          [
+            &quot;consent.check&quot;,
+            24
+          ],
+          [
+            &quot;consent.record&quot;,
+            11
+          ],
+          [
+            &quot;document.bundle&quot;,
+            9
+          ],
+          [
+            &quot;identity.verify&quot;,
+            7
+          ],
+          [
+            &quot;document.collect&quot;,
+            4
+          ],
+          [
+            &quot;workflow.route_status&quot;,
+            3
+          ],
+          [
+            &quot;calendar.check&quot;,
+            3
+          ],
+          [
+            &quot;quote.expiry_check&quot;,
+            3
+          ],
+          [
+            &quot;workflow.escalate&quot;,
+            3
+          ],
+          [
+            &quot;document.requirements&quot;,
+            2
+          ]
+        ],
+        &quot;required_tool_distribution&quot;: {
+          &quot;calendar.check&quot;: 7,
+          &quot;consent.check&quot;: 24,
+          &quot;consent.record&quot;: 22,
+          &quot;document.bundle&quot;: 16,
+          &quot;document.collect&quot;: 16,
+          &quot;document.requirements&quot;: 9,
+          &quot;identity.verify&quot;: 11,
+          &quot;quote.compare&quot;: 7,
+          &quot;quote.expiry_check&quot;: 12,
+          &quot;workflow.escalate&quot;: 7,
+          &quot;workflow.route&quot;: 9,
+          &quot;workflow.route_status&quot;: 20,
+          &quot;workflow.snapshot&quot;: 6
+        }
+      },
+      &quot;input_tokens&quot;: 168393050,
+      &quot;output_tokens&quot;: 2412479,
+      &quot;latency_seconds&quot;: 96349.80906649985
+    }
+  },
+  &quot;paired_comparisons&quot;: []
+}</pre></body></html>

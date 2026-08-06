@@ -106,7 +106,7 @@ def _bootstrap_interval(values: list[float], seed: int = 20260727) -> tuple[floa
 def _group_rate(results: Iterable[dict[str, Any]], key: str) -> dict[str, float]:
     groups: dict[str, list[float]] = defaultdict(list)
     for result in results:
-        groups[str(result[key])].append(float(bool(result["success"])))
+        groups[str(result.get(key, "unknown"))].append(float(bool(result["success"])))
     return {name: sum(values) / len(values) for name, values in sorted(groups.items())}
 
 
@@ -303,6 +303,7 @@ def aggregate_results(results: list[dict[str, Any]]) -> dict[str, Any]:
             "effective_models": effective_models,
             "routing_warning": routing_warning,
             "by_domain": _group_rate(scored, "domain"),
+            "by_difficulty": _group_rate(scored, "difficulty"),
             "by_horizon": _group_rate(scored, "horizon"),
             "by_motif": _group_rate(scored, "motif"),
             "by_risk": _group_rate(scored, "risk_level"),

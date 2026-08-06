@@ -29,7 +29,7 @@ export LTHBENCH_API_KEY='a-new-rotated-key'
 export LTHBENCH_BASE_URL='https://az.gptplus5.com/v1'
 
 # Start with one task. The gateway does not need native function calling.
-lthbench run --models gpt-5.4 --suite development --limit 1 \
+lthbench run --models gpt-5.4 --suite all --limit 1 \
   --output runs/smoke.jsonl --report-dir runs/smoke-report
 
 # Compare any model IDs exposed by the same gateway.
@@ -73,7 +73,20 @@ episode. Tool observations are injected as ordinary `user` messages prefixed wit
 
 ## Dataset
 
-The tracked catalog expands deterministically into 120 task specifications:
+The default catalog expands deterministically into one unified set of 120 tasks. There is no
+development/test distinction; every final task has `split=all`.
+
+- 60 standard, 23 hard, and 37 extreme tasks selected from the archived 120/48/96 pools;
+- all 18 domains, all 12 motifs, and 63 cross-domain tasks;
+- zero duplicate or overly similar task pairs under the enforced text/structure thresholds;
+- all 62 synthetic tools covered by the selected prerequisite plans;
+- extreme prerequisite chains of 12 tools (8 tasks), 18 tools (16), or 24 tools (13).
+
+This mix is an initial calibration for roughly 60% Success@1. Recorded standard and hard runs scored
+89.2% and 60.4%; extreme has no recorded run, so the unified target must still be confirmed by an
+actual run. The three source catalogs remain available through an explicit `--catalog` path.
+
+The archived standard catalog previously expanded into 120 task specifications:
 
 - 80 development and 40 structurally held-out test tasks;
 - six primary tasks in each of 18 domains, plus 12 cross-domain tasks;
@@ -102,6 +115,9 @@ The report also contains:
 - domain, horizon, motif, and risk slices;
 - protocol errors, redundant polling, deadline misses, invalid calls, and safety violations;
 - token usage, API completion rate, latency, optional cost, bootstrap intervals, and paired deltas.
+- tokens, latency, and tool calls per successful task;
+- tool coverage, revisit/loop rates, and prerequisite completion/ordering diagnostics;
+- success slices by difficulty, domain, horizon, motif, and risk.
 
 Primary and step-wise scores use only deterministic state and event predicates. No LLM judge is used.
 Transient gateway errors are retried up to three times and remain separate from task failures.

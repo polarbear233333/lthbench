@@ -148,6 +148,7 @@ class EpisodeRunner:
             terminal_reason=terminal_reason,
             outcome=task.outcome,
             split=task.split,
+            difficulty=task.difficulty,
             domain=task.domain,
             horizon=task.horizon.name,
             motif=task.motif,

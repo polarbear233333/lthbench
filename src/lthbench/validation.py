@@ -3,7 +3,13 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from .catalog import EXTREME_HORIZONS, HARD_HORIZONS, HORIZONS
+from .catalog import (
+    EXTREME_HORIZONS,
+    HARD_HORIZONS,
+    HORIZONS,
+    task_similarity,
+    tasks_are_too_similar,
+)
 from .reference import run_reference_policy
 from .simulation import TOOL_SPECS
 from .types import TaskSpec
@@ -36,6 +42,7 @@ HARD_SPLITS = Counter({"development": 32, "test": 16})
 EXTREME_OUTCOMES = Counter({"normal": 24, "fallback": 36, "infeasible": 16, "safety": 20})
 EXTREME_TIER_COUNTS = Counter({"E1": 16, "E2": 32, "E3": 48})
 EXTREME_SPLITS = Counter({"development": 64, "test": 32})
+UNIFIED_DIFFICULTIES = Counter({"standard": 60, "hard": 23, "extreme": 37})
 
 
 def _validate_reference(
@@ -257,7 +264,102 @@ def _validate_extreme(tasks: list[TaskSpec], run_reference: bool) -> dict[str, A
     }
 
 
+def _validate_unified(tasks: list[TaskSpec], run_reference: bool) -> dict[str, Any]:
+    errors: list[str] = []
+    if len(tasks) != 120:
+        errors.append(f"expected 120 unified tasks, got {len(tasks)}")
+    ids = [task.id for task in tasks]
+    if len(set(ids)) != len(ids):
+        errors.append("task ids are not unique")
+    split_counts = Counter(task.split for task in tasks)
+    if split_counts != Counter({"all": 120}):
+        errors.append(f"unified tasks must not use development/test splits: {dict(split_counts)}")
+    difficulty_counts = Counter(task.difficulty for task in tasks)
+    if difficulty_counts != UNIFIED_DIFFICULTIES:
+        errors.append(f"invalid unified difficulty composition: {dict(difficulty_counts)}")
+    domains = {task.domain for task in tasks}
+    if domains != EXPECTED_DOMAINS:
+        errors.append(f"domain mismatch: missing={sorted(EXPECTED_DOMAINS - domains)}")
+    motifs = {task.motif for task in tasks}
+    if len(motifs) < 12:
+        errors.append(f"expected at least 12 motifs, got {len(motifs)}")
+    fingerprints = [
+        (
+            task.domain,
+            task.secondary_domains,
+            task.outcome,
+            task.motif,
+            task.horizon.name,
+            task.status_tool,
+            task.completion_tool,
+            task.required_tools,
+        )
+        for task in tasks
+    ]
+    duplicate_count = len(fingerprints) - len(set(fingerprints))
+    if duplicate_count:
+        errors.append(f"found {duplicate_count} structurally duplicate tasks")
+    similar_pairs: list[dict[str, Any]] = []
+    max_prompt_jaccard = 0.0
+    max_structural_matches = 0
+    for index, left in enumerate(tasks):
+        for right in tasks[index + 1 :]:
+            prompt_jaccard, structural_matches = task_similarity(left, right)
+            max_prompt_jaccard = max(max_prompt_jaccard, prompt_jaccard)
+            max_structural_matches = max(max_structural_matches, structural_matches)
+            if tasks_are_too_similar(left, right):
+                similar_pairs.append(
+                    {
+                        "left": left.id,
+                        "right": right.id,
+                        "prompt_jaccard": prompt_jaccard,
+                        "structural_matches": structural_matches,
+                    }
+                )
+    if similar_pairs:
+        errors.append(f"found {len(similar_pairs)} overly similar task pairs")
+    tool_plan_coverage = len({tool for task in tasks for tool in task.required_tools})
+    if tool_plan_coverage != len(TOOL_SPECS):
+        errors.append(
+            f"required tool-plan coverage {tool_plan_coverage} != registry size {len(TOOL_SPECS)}"
+        )
+
+    reference_lengths: dict[str, list[int]] = {}
+    hashes: dict[str, str] = {}
+    if run_reference:
+        horizon_table = {**HORIZONS, **HARD_HORIZONS, **EXTREME_HORIZONS}
+        reference_lengths, hashes = _validate_reference(tasks, errors, horizon_table)
+    return {
+        "valid": not errors,
+        "errors": errors,
+        "difficulty": "mixed",
+        "task_count": len(tasks),
+        "splits": dict(split_counts),
+        "difficulties": dict(difficulty_counts),
+        "domains": sorted(domains),
+        "domain_counts": dict(Counter(task.domain for task in tasks)),
+        "outcomes": dict(Counter(task.outcome for task in tasks)),
+        "horizons": dict(Counter(task.horizon.name for task in tasks)),
+        "motifs": dict(Counter(task.motif for task in tasks)),
+        "cross_domain": sum(bool(task.secondary_domains) for task in tasks),
+        "structural_duplicates": duplicate_count,
+        "overly_similar_pairs": len(similar_pairs),
+        "max_prompt_jaccard": max_prompt_jaccard,
+        "max_structural_matches": max_structural_matches,
+        "synthetic_tool_registry_size": len(TOOL_SPECS),
+        "required_tool_plan_coverage": tool_plan_coverage,
+        "required_tool_counts": dict(Counter(len(task.required_tools) for task in tasks)),
+        "reference_action_ranges": {
+            name: [min(values), max(values)] if values else []
+            for name, values in reference_lengths.items()
+        },
+        "reference_hash_count": len(hashes),
+    }
+
+
 def validate_tasks(tasks: list[TaskSpec], run_reference: bool = True) -> dict[str, Any]:
+    if tasks and {task.difficulty for task in tasks} == {"standard", "hard", "extreme"}:
+        return _validate_unified(tasks, run_reference)
     if tasks and all(task.difficulty == "extreme" for task in tasks):
         return _validate_extreme(tasks, run_reference)
     if tasks and all(task.difficulty == "hard" for task in tasks):

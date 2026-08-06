@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0-unified",
+  "seed": 20260805,
+  "composition": {
+    "standard": 60,
+    "hard": 23,
+    "extreme": 37
+  },
+  "target_success_rate": 0.60,
+  "selection": "deterministic_diversity_greedy"
+}

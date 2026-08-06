@@ -4,11 +4,27 @@
   "title": "LTHBench source catalog",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "seed", "domains", "cross_domain_pairs", "motifs"],
+  "required": ["version", "seed"],
+  "anyOf": [
+    {"required": ["domains", "cross_domain_pairs", "motifs"]},
+    {"required": ["composition", "target_success_rate", "selection"]}
+  ],
   "properties": {
     "version": {"type": "string"},
     "difficulty": {"enum": ["hard", "extreme"]},
     "seed": {"type": "integer"},
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard", "hard", "extreme"],
+      "properties": {
+        "standard": {"type": "integer", "minimum": 0},
+        "hard": {"type": "integer", "minimum": 0},
+        "extreme": {"type": "integer", "minimum": 0}
+      }
+    },
+    "target_success_rate": {"type": "number", "minimum": 0, "maximum": 1},
+    "selection": {"const": "deterministic_diversity_greedy"},
     "quotas": {"type": "object"},
     "tiers": {"type": "object"},
     "domains": {

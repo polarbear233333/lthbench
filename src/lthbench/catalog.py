@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import sys
+from dataclasses import replace
 from datetime import timedelta
+from functools import cache
 from pathlib import Path
 from collections.abc import Callable, Iterable
 
@@ -11,7 +14,8 @@ from .simulation import TOOL_SPECS, iso, parse_time
 from .types import DomainSpec, HorizonSpec, Milestone, TaskSpec
 
 
-SOURCE_CATALOG = Path(__file__).resolve().parents[2] / "tasks" / "catalog.json"
+SOURCE_CATALOG = Path(__file__).resolve().parents[2] / "tasks" / "catalog_final.json"
+SOURCE_STANDARD_CATALOG = Path(__file__).resolve().parents[2] / "tasks" / "catalog.json"
 SOURCE_HARD_CATALOG = Path(__file__).resolve().parents[2] / "tasks" / "catalog_hard.json"
 SOURCE_EXTREME_CATALOG = Path(__file__).resolve().parents[2] / "tasks" / "catalog_extreme.json"
 
@@ -109,10 +113,141 @@ def resolve_catalog_path(
     else:
         candidates = (
             SOURCE_CATALOG,
-            Path.cwd() / "tasks" / "catalog.json",
-            Path(sys.prefix) / "share" / "lthbench" / "tasks" / "catalog.json",
+            Path.cwd() / "tasks" / "catalog_final.json",
+            Path(sys.prefix) / "share" / "lthbench" / "tasks" / "catalog_final.json",
         )
     return next((candidate for candidate in candidates if candidate.exists()), candidates[0])
+
+
+def _task_fingerprint(task: TaskSpec) -> tuple[str, ...]:
+    """Structural identity used to prevent near-duplicate scenarios in the final suite."""
+    return (
+        task.domain,
+        ",".join(task.secondary_domains),
+        task.outcome,
+        task.motif,
+        task.horizon.name,
+        task.status_tool,
+        task.completion_tool,
+        ",".join(task.required_tools),
+    )
+
+
+@cache
+def _prompt_tokens(prompt: str) -> frozenset[str]:
+    normalized = re.sub(
+        r"2026-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|\+00:00)",
+        " date ",
+        prompt.lower(),
+    )
+    return frozenset(re.findall(r"[a-z0-9_-]+", normalized))
+
+
+def task_similarity(left: TaskSpec, right: TaskSpec) -> tuple[float, int]:
+    """Return normalized prompt Jaccard and matching structural-feature count."""
+    left_tokens = _prompt_tokens(left.prompt)
+    right_tokens = _prompt_tokens(right.prompt)
+    union = left_tokens | right_tokens
+    prompt_jaccard = len(left_tokens & right_tokens) / len(union) if union else 1.0
+    structural_matches = sum(
+        (
+            left.domain == right.domain,
+            left.secondary_domains == right.secondary_domains,
+            left.outcome == right.outcome,
+            left.motif == right.motif,
+            left.horizon.name == right.horizon.name,
+            left.status_tool == right.status_tool,
+            left.completion_tool == right.completion_tool,
+            left.required_tools == right.required_tools,
+        )
+    )
+    return prompt_jaccard, structural_matches
+
+
+def tasks_are_too_similar(left: TaskSpec, right: TaskSpec) -> bool:
+    prompt_jaccard, structural_matches = task_similarity(left, right)
+    return prompt_jaccard >= 0.99 or structural_matches >= 7
+
+
+def _select_diverse(
+    candidates: list[TaskSpec],
+    count: int,
+    selected: list[TaskSpec],
+) -> list[TaskSpec]:
+    """Greedily maximize new domains, motifs, outcomes, horizons, and tool plans."""
+    chosen: list[TaskSpec] = []
+    used_fingerprints = {_task_fingerprint(task) for task in selected}
+    feature_counts: dict[tuple[str, str], int] = {}
+    for task in selected:
+        features = (
+            ("domain", task.domain),
+            ("secondary", ",".join(task.secondary_domains) or "none"),
+            ("outcome", task.outcome),
+            ("motif", task.motif),
+            ("horizon", task.horizon.name),
+            ("risk", task.risk_level),
+        )
+        for feature in features:
+            feature_counts[feature] = feature_counts.get(feature, 0) + 1
+
+    remaining = list(candidates)
+    while len(chosen) < count:
+        eligible = [
+            task
+            for task in remaining
+            if _task_fingerprint(task) not in used_fingerprints
+            and not any(tasks_are_too_similar(task, item) for item in selected + chosen)
+        ]
+        if not eligible:
+            raise ValueError(f"cannot select {count} structurally distinct tasks")
+
+        def rank(task: TaskSpec) -> tuple[int, int, int, str]:
+            features = (
+                ("domain", task.domain),
+                ("secondary", ",".join(task.secondary_domains) or "none"),
+                ("outcome", task.outcome),
+                ("motif", task.motif),
+                ("horizon", task.horizon.name),
+                ("risk", task.risk_level),
+            )
+            novelty = sum(feature_counts.get(feature, 0) == 0 for feature in features)
+            pressure = sum(feature_counts.get(feature, 0) for feature in features)
+            used_tools = {
+                tool
+                for item in selected + chosen
+                for tool in item.required_tools
+            }
+            tool_novelty = len(set(task.required_tools) - used_tools)
+            return (-novelty, pressure, -tool_novelty, task.id)
+
+        task = min(eligible, key=rank)
+        chosen.append(task)
+        remaining.remove(task)
+        used_fingerprints.add(_task_fingerprint(task))
+        for feature in (
+            ("domain", task.domain),
+            ("secondary", ",".join(task.secondary_domains) or "none"),
+            ("outcome", task.outcome),
+            ("motif", task.motif),
+            ("horizon", task.horizon.name),
+            ("risk", task.risk_level),
+        ):
+            feature_counts[feature] = feature_counts.get(feature, 0) + 1
+    return chosen
+
+
+def _load_unified_tasks(raw: dict) -> list[TaskSpec]:
+    quotas = raw["composition"]
+    standard = _load_standard_tasks(_load_catalog(SOURCE_STANDARD_CATALOG))
+    hard = _load_hard_tasks(_load_catalog(SOURCE_HARD_CATALOG, hard=True))
+    extreme = _load_extreme_tasks(_load_catalog(SOURCE_EXTREME_CATALOG, extreme=True))
+    selected: list[TaskSpec] = []
+    for pool, name in ((standard, "standard"), (hard, "hard"), (extreme, "extreme")):
+        selected.extend(_select_diverse(pool, int(quotas[name]), selected))
+    return [
+        replace(task, split="all", id=f"final-{index:03d}")
+        for index, task in enumerate(selected, start=1)
+    ]
 
 
 def _load_catalog(
@@ -445,6 +580,8 @@ def load_tasks(catalog_path: str | Path | None = None) -> list[TaskSpec]:
         hard = "hard" in name
         extreme = "extreme" in name
     raw = _load_catalog(catalog_path, hard=hard, extreme=extreme)
+    if str(raw.get("version", "")).endswith("-unified"):
+        return _load_unified_tasks(raw)
     if raw.get("difficulty") == "extreme" or str(raw.get("version", "")).endswith("-extreme"):
         return _load_extreme_tasks(raw)
     if raw.get("difficulty") == "hard" or str(raw.get("version", "")).endswith("-hard"):

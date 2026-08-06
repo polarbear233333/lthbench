@@ -3,7 +3,12 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
-from lthbench.catalog import SOURCE_EXTREME_CATALOG, SOURCE_HARD_CATALOG, load_tasks
+from lthbench.catalog import (
+    SOURCE_EXTREME_CATALOG,
+    SOURCE_HARD_CATALOG,
+    SOURCE_STANDARD_CATALOG,
+    load_tasks,
+)
 from lthbench.provider import ScriptedAdapter
 from lthbench.reference import run_reference_policy
 from lthbench.runner import EpisodeRunner
@@ -30,7 +35,7 @@ class HardSuiteTests(unittest.TestCase):
     def setUpClass(cls):
         cls.hard_tasks = load_tasks(SOURCE_HARD_CATALOG)
         cls.extreme_tasks = load_tasks(SOURCE_EXTREME_CATALOG)
-        cls.standard_tasks = load_tasks()
+        cls.standard_tasks = load_tasks(SOURCE_STANDARD_CATALOG)
 
     def test_hard_validation(self):
         result = validate_tasks(self.hard_tasks)

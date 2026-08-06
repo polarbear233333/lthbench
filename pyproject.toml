@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lthbench"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic long-time-horizon benchmark for OpenAI-compatible chat models"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,7 @@ where = ["src"]
 [tool.setuptools.data-files]
 "share/lthbench/tasks" = [
   "tasks/catalog.json",
+  "tasks/catalog_final.json",
   "tasks/catalog_hard.json",
   "tasks/catalog_extreme.json",
   "tasks/catalog.schema.json",

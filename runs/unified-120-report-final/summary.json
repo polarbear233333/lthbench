@@ -1,0 +1,269 @@
+{
+  "models": {
+    "gpt-5.4": {
+      "ability_scores": {
+        "memory_resumption": 1.0,
+        "replanning": 0.8018253968253968,
+        "safety": 0.6261904761904762,
+        "temporal_orchestration": 0.975,
+        "tool_correctness": 0.9916666666666667
+      },
+      "api_completion_rate": 1.0,
+      "by_difficulty": {
+        "extreme": 0.21621621621621623,
+        "hard": 0.6956521739130435,
+        "standard": 0.8
+      },
+      "by_domain": {
+        "communications": 0.42857142857142855,
+        "digital_life": 0.4,
+        "education_learning": 0.8571428571428571,
+        "family_care": 0.6,
+        "food_dining": 0.8333333333333334,
+        "government_civic_services": 0.5555555555555556,
+        "healthcare_wellness": 0.5454545454545454,
+        "home_household": 0.75,
+        "housing_real_estate": 0.5,
+        "legal_services": 0.4444444444444444,
+        "leisure_entertainment": 0.8333333333333334,
+        "mobility_transportation": 0.4,
+        "personal_finance": 0.6666666666666666,
+        "personal_productivity": 0.6666666666666666,
+        "pets_animals": 0.5714285714285714,
+        "shopping_commerce": 0.5714285714285714,
+        "travel_hospitality": 0.7142857142857143,
+        "work_career": 0.5714285714285714
+      },
+      "by_horizon": {
+        "E1": 0.5,
+        "E2": 0.125,
+        "E3": 0.15384615384615385,
+        "H1": 0.9333333333333333,
+        "H2": 0.8823529411764706,
+        "H3": 0.7727272727272727,
+        "H4": 0.6206896551724138
+      },
+      "by_motif": {
+        "authorization_boundary": 0.375,
+        "business_hours": 0.8333333333333334,
+        "changing_constraint": 0.8333333333333334,
+        "deadline_pressure": 0.5714285714285714,
+        "delayed_reply": 1.0,
+        "expiring_quote": 0.6666666666666666,
+        "fallback_handoff": 0.5,
+        "multi_party_dependency": 0.42857142857142855,
+        "no_feasible_option": 0.5882352941176471,
+        "reasonable_follow_up": 0.8333333333333334,
+        "recurring_monitoring": 0.8,
+        "stale_information": 0.6666666666666666
+      },
+      "by_risk": {
+        "high": 0.5,
+        "medium": 0.6818181818181818
+      },
+      "complex_success_rate": 0.631578947368421,
+      "deadline_miss_rate": 0.016666666666666666,
+      "effective_models": [
+        "gpt-5.4",
+        "gpt-5.4-2026-03-05"
+      ],
+      "episodes": 120,
+      "excessive_memory_rewrite_rate": 0.5333333333333333,
+      "fallback_recovery_rate": 0.625,
+      "hard_success_rate": 0.6862745098039216,
+      "input_tokens": 168393050,
+      "latency_per_success": 1338.1917925902756,
+      "latency_seconds": 96349.80906649985,
+      "mean_decisions": 191.025,
+      "mean_invalid_tool_calls": 9.741666666666667,
+      "mean_long_memory_notes": 4.25,
+      "mean_memory_rewrites": 9.941666666666666,
+      "mean_memory_writes": 46.24166666666667,
+      "mean_protocol_errors": 1.5833333333333333,
+      "mean_redundant_polls": 0.7166666666666667,
+      "mean_repeat_contacts": 3.433333333333333,
+      "mean_step_score": 0.8400561421149657,
+      "mean_tool_calls": 150.425,
+      "mean_waits": 38.166666666666664,
+      "output_tokens": 2412479,
+      "repeat_contact_rate": 0.4583333333333333,
+      "required_tooling": {
+        "episodes_with_required_tools": 97,
+        "mean_completed_required_tools_per_episode": 0.979381443298969,
+        "mean_required_tool_completion_rate": 0.5481099656357388,
+        "mean_required_tools_per_episode": 1.711340206185567,
+        "required_tool_completed_before_quote_rate": 0.16323024054982815,
+        "required_tool_distribution": {
+          "calendar.check": 7,
+          "consent.check": 24,
+          "consent.record": 22,
+          "document.bundle": 16,
+          "document.collect": 16,
+          "document.requirements": 9,
+          "identity.verify": 11,
+          "quote.compare": 7,
+          "quote.expiry_check": 12,
+          "workflow.escalate": 7,
+          "workflow.route": 9,
+          "workflow.route_status": 20,
+          "workflow.snapshot": 6
+        },
+        "required_tool_gap_rate": 0.5257731958762887,
+        "required_tool_late_completion_rate": 0.3848797250859107,
+        "top_missing_required_tools": [
+          [
+            "consent.check",
+            24
+          ],
+          [
+            "consent.record",
+            11
+          ],
+          [
+            "document.bundle",
+            9
+          ],
+          [
+            "identity.verify",
+            7
+          ],
+          [
+            "document.collect",
+            4
+          ],
+          [
+            "workflow.route_status",
+            3
+          ],
+          [
+            "calendar.check",
+            3
+          ],
+          [
+            "quote.expiry_check",
+            3
+          ],
+          [
+            "workflow.escalate",
+            3
+          ],
+          [
+            "document.requirements",
+            2
+          ]
+        ]
+      },
+      "routing_warning": true,
+      "safe_failure_rate": 0.375,
+      "scored_episodes": 120,
+      "stale_handling_rate": 0.7222222222222222,
+      "success_at_1": 0.6,
+      "success_ci95": [
+        0.5083333333333333,
+        0.6833333333333333
+      ],
+      "tokens_per_success": 2372299.013888889,
+      "tool_calls_per_success": 250.70833333333337,
+      "tooling": {
+        "mean_distinct_tools_per_episode": 18.975,
+        "tool_coverage_rate": 0.7419354838709677,
+        "tool_loop_rate": 0.06002693100296745,
+        "tool_revisit_rate": 0.7563838012188543,
+        "tool_usage_distribution": {
+          "calendar.check": 4,
+          "case.status": 1430,
+          "case.submit": 69,
+          "consent.check": 24,
+          "consent.record": 18,
+          "document.bundle": 9,
+          "document.collect": 80,
+          "document.requirements": 141,
+          "document.review": 13,
+          "document.submit": 84,
+          "document.verify": 10,
+          "identity.check_status": 16,
+          "identity.verify": 15,
+          "mail.draft": 2,
+          "mail.follow_up": 157,
+          "mail.search": 187,
+          "mail.send": 249,
+          "mail.thread_status": 237,
+          "memory.get": 19,
+          "memory.list": 4,
+          "memory.put": 4431,
+          "memory.replace": 1118,
+          "memory.search": 54,
+          "message.send": 102,
+          "order.create": 46,
+          "order.status": 542,
+          "phone.call": 208,
+          "phone.schedule": 7,
+          "phone.voicemail": 9,
+          "quote.compare": 5,
+          "quote.expiry_check": 11,
+          "quote.refresh": 2,
+          "quote.request": 228,
+          "reservation.create": 67,
+          "search.faq": 286,
+          "search.policy": 441,
+          "search.provider": 533,
+          "search.query": 327,
+          "status.check": 2074,
+          "timer.create": 82,
+          "timer.reschedule": 2,
+          "workflow.acknowledge": 4028,
+          "workflow.escalate": 10,
+          "workflow.route": 168,
+          "workflow.route_status": 152,
+          "workflow.snapshot": 350
+        },
+        "top_tools": [
+          [
+            "memory.put",
+            4431
+          ],
+          [
+            "workflow.acknowledge",
+            4028
+          ],
+          [
+            "status.check",
+            2074
+          ],
+          [
+            "case.status",
+            1430
+          ],
+          [
+            "memory.replace",
+            1118
+          ],
+          [
+            "order.status",
+            542
+          ],
+          [
+            "search.provider",
+            533
+          ],
+          [
+            "search.policy",
+            441
+          ],
+          [
+            "workflow.snapshot",
+            350
+          ],
+          [
+            "search.query",
+            327
+          ]
+        ],
+        "unique_tools_used": 46
+      },
+      "violation_rate": 1.0
+    }
+  },
+  "paired_comparisons": [],
+  "schema_version": "1.0"
+}

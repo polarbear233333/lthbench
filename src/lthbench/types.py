@@ -35,7 +35,7 @@ class Milestone:
 @dataclass(frozen=True)
 class TaskSpec:
     id: str
-    split: Literal["development", "test"]
+    split: Literal["all", "development", "test"]
     domain: str
     secondary_domains: tuple[str, ...]
     horizon: HorizonSpec
@@ -121,6 +121,7 @@ class EpisodeResult:
     terminal_reason: str
     outcome: str
     split: str
+    difficulty: str
     domain: str
     horizon: str
     motif: str

@@ -7,7 +7,7 @@
   "required": ["id", "split", "domain", "secondary_domains", "horizon", "outcome", "motif", "seed", "title", "prompt", "start_time", "deadline", "service", "primary_provider", "fallback_provider", "status_tool", "completion_tool", "risk_level", "milestones"],
   "properties": {
     "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
-    "split": {"enum": ["development", "test"]},
+    "split": {"enum": ["all", "development", "test"]},
     "domain": {"type": "string"},
     "secondary_domains": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
     "difficulty": {"enum": ["standard", "hard", "extreme"], "default": "standard"},
