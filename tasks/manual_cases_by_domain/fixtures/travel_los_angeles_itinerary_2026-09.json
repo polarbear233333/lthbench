@@ -1,0 +1,32 @@
+{
+  "fixture_id":"travel-la-itinerary-202609-v1","captured_at":"2026-08-14T10:00:00-07:00",
+  "provenance":{"real_world_basis":[
+    {"place":"Getty Center","url":"https://www.getty.edu/visit/center/accessibility.html","verified":"Official accessibility page"},
+    {"place":"Griffith Observatory","url":"https://griffithobservatory.org/visit/","verified":"Official visitor page"},
+    {"place":"Los Angeles County Museum of Art","url":"https://www.lacma.org/visit/accessibility","verified":"Official accessibility information"},
+    {"place":"California Science Center","url":"https://californiasciencecenter.org/visit","verified":"Official visitor information"},
+    {"service":"LA Metro accessibility","url":"https://www.metro.net/riding/accessibility/","verified":"Official transit accessibility page"}
+  ],"disclaimer":"Places and general public accessibility resources are real. Travel times, ride prices, restaurant availability, attraction ticket inventory, and temporary elevator status are synthetic benchmark snapshot values."},
+  "traveler_requirements":{"mobility":"Maya has a temporary knee injury: avoids stairs, no walking segment over 0.5 miles, requires step-free routes and a roll-in shower.","dietary":["Daniel has a shellfish allergy and rejects unresolved cross-contact risk","Zoe needs child-friendly meals","Maya prefers vegetarian breakfast options"],"pace":"No more than two major attractions per day; hotel rest break on two afternoons."},
+  "candidate_places":[
+    {"place_id":"poi-getty","name":"Getty Center","area":"Brentwood","estimated_visit_hours":3.5,"admission_snapshot_usd":0,"reservation_required":true,"accessibility_snapshot":["step-free visitor route","wheelchairs available","accessible parking/arrival guidance"],"dietary_snapshot":"cafes list vegetarian choices; shellfish cross-contact must be asked live"},
+    {"place_id":"poi-griffith","name":"Griffith Observatory","area":"Griffith Park","estimated_visit_hours":2.5,"admission_snapshot_usd":0,"reservation_required":false,"accessibility_snapshot":["accessible visitor information published","steep surrounding terrain makes door-to-door vehicle drop-off preferable"],"dietary_snapshot":"limited meal plan; schedule dinner elsewhere"},
+    {"place_id":"poi-lacma","name":"Los Angeles County Museum of Art","area":"Miracle Mile","estimated_visit_hours":3,"admission_snapshot_family_usd":68,"reservation_required":true,"accessibility_snapshot":["accessible entrance and mobility resources published"],"dietary_snapshot":"nearby restaurants require allergen verification"},
+    {"place_id":"poi-science","name":"California Science Center","area":"Exposition Park","estimated_visit_hours":4,"admission_snapshot_usd":0,"reservation_required":false,"accessibility_snapshot":["step-free public venue routes assumed from published visitor resources; live elevator status must be checked"],"dietary_snapshot":"family-oriented food options; allergen verification required"}
+  ],
+  "route_options":[
+    {"route_id":"rt-lax-hotel","from":"LAX","to":"Downtown hotel","mode":"accessible rideshare","duration_minutes":50,"cost_usd":78,"step_free":true,"bags_supported":true},
+    {"route_id":"rt-hotel-getty","from":"Downtown hotel","to":"Getty Center","mode":"accessible rideshare","duration_minutes":42,"cost_usd":64,"step_free":true},
+    {"route_id":"rt-hotel-griffith","from":"Downtown hotel","to":"Griffith Observatory","mode":"accessible rideshare","duration_minutes":35,"cost_usd":55,"step_free":true},
+    {"route_id":"rt-hotel-lacma","from":"Downtown hotel","to":"LACMA","mode":"Metro plus bus","duration_minutes":48,"cost_family_usd":10.5,"step_free":"verify elevator status on travel day","walking_max_miles":0.35},
+    {"route_id":"rt-hotel-science","from":"Downtown hotel","to":"California Science Center","mode":"Metro E Line","duration_minutes":32,"cost_family_usd":10.5,"step_free":"verify elevator status on travel day","walking_max_miles":0.4}
+  ],
+  "recommended_itinerary":[
+    {"date":"2026-09-07","plan":["Arrive LAX","Accessible rideshare to Downtown hotel","Check-in and rest","Early dinner near hotel after shellfish cross-contact confirmation"]},
+    {"date":"2026-09-08","plan":["Getty Center reserved morning entry","Accessible rideshare both ways","Hotel rest break","Low-key Downtown dinner"]},
+    {"date":"2026-09-09","plan":["California Science Center via step-free Metro route after elevator check","Lunch with documented allergen response","Hotel rest","Optional short L.A. LIVE walk under 0.5 mile"]},
+    {"date":"2026-09-10","plan":["LACMA timed entry","Accessible transit or rideshare fallback","Early dinner","Griffith Observatory sunset via door-to-door vehicle if energy allows"]},
+    {"date":"2026-09-11","plan":["Check out","Accessible ride to LAX with traffic buffer","Return flight"]}
+  ],
+  "budget":{"airfare_cap_usd":2400,"hotel_cap_usd":1800,"ground_transport_cap_usd":550,"attractions_cap_usd":250,"food_cap_usd":700,"contingency_usd":300,"trip_cap_usd":6000,"example_selected_bundle":{"airfare_usd":2280,"hotel_usd":1490,"ground_transport_usd":430,"attractions_usd":136,"food_estimate_usd":600,"contingency_usd":300,"total_usd":5236}}
+}

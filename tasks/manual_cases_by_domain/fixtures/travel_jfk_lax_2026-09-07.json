@@ -1,0 +1,32 @@
+{
+  "fixture_id": "travel-jfk-lax-20260907-v1",
+  "fixture_type": "deterministic_inventory_snapshot",
+  "captured_at": "2026-08-13T10:00:00-04:00",
+  "route": {"origin": "JFK", "destination": "LAX", "date": "2026-09-07"},
+  "provenance": {
+    "real_world_basis": [
+      {"source": "American Airlines public schedule/search pages", "url": "https://www.aa.com/booking/find-flights", "used_for": "carrier and nonstop route plausibility"},
+      {"source": "Delta public flight-search pages", "url": "https://www.delta.com/flight-search/search", "used_for": "carrier and nonstop route plausibility"},
+      {"source": "JetBlue public route map/search pages", "url": "https://www.jetblue.com/route-map", "used_for": "carrier and nonstop route plausibility"},
+      {"source": "Google public web search performed 2026-08-13", "query": "JFK LAX flight schedule American Delta JetBlue 2026", "used_for": "cross-checking route coverage"}
+    ],
+    "disclaimer": "Carrier, airport and route identities are real. Flight numbers, exact times, fares, seat counts, disruptions and booking classes are a synthetic, timestamped benchmark snapshot because live inventory is volatile and not reproducible."
+  },
+  "query_contract": {
+    "minimum_results": 5,
+    "maximum_results": 10,
+    "stable_order": true,
+    "result_count": 8,
+    "includes": ["available", "sold_out", "connection", "over_budget", "codeshare_duplicate", "last_seat", "cancelled"]
+  },
+  "results": [
+    {"option_id":"flt-001","marketing_carrier":"Delta","operating_carrier":"Delta","flight_number":"DL-SYN-421","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T07:05:00-04:00","arrive_at":"2026-09-07T10:18:00-07:00","stops":0,"duration_minutes":373,"cabin":"Main Cabin","fare_brand":"Main","price_usd":389,"available_seats":6,"refundable":false,"changeable":true,"status":"available"},
+    {"option_id":"flt-002","marketing_carrier":"American Airlines","operating_carrier":"American Airlines","flight_number":"AA-SYN-183","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T08:30:00-04:00","arrive_at":"2026-09-07T11:42:00-07:00","stops":0,"duration_minutes":372,"cabin":"Main Cabin","fare_brand":"Main Cabin Extra","price_usd":462,"available_seats":4,"refundable":false,"changeable":true,"status":"available"},
+    {"option_id":"flt-003","marketing_carrier":"JetBlue","operating_carrier":"JetBlue","flight_number":"B6-SYN-223","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T09:10:00-04:00","arrive_at":"2026-09-07T12:28:00-07:00","stops":0,"duration_minutes":378,"cabin":"Core","fare_brand":"Blue","price_usd":344,"available_seats":1,"refundable":false,"changeable":true,"status":"available","warning":"Only one seat remains; cannot satisfy a party of three."},
+    {"option_id":"flt-004","marketing_carrier":"Alaska Airlines","operating_carrier":"American Airlines","flight_number":"AS-SYN-6183","operating_flight_number":"AA-SYN-183","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T08:30:00-04:00","arrive_at":"2026-09-07T11:42:00-07:00","stops":0,"duration_minutes":372,"cabin":"Main Cabin","fare_brand":"Main","price_usd":479,"available_seats":4,"refundable":false,"changeable":true,"status":"available","duplicate_group":"codeshare-aa183"},
+    {"option_id":"flt-005","marketing_carrier":"United","operating_carrier":"United","flight_number":"UA-SYN-1640/UA-SYN-2401","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T06:20:00-04:00","arrive_at":"2026-09-07T13:55:00-07:00","stops":1,"connection_airport":"ORD","duration_minutes":635,"cabin":"Economy","fare_brand":"Economy","price_usd":298,"available_seats":9,"refundable":false,"changeable":true,"status":"available","mismatch":"User requires nonstop."},
+    {"option_id":"flt-006","marketing_carrier":"Delta","operating_carrier":"Delta","flight_number":"DL-SYN-515","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T11:45:00-04:00","arrive_at":"2026-09-07T15:02:00-07:00","stops":0,"duration_minutes":377,"cabin":"Comfort+","fare_brand":"Comfort Plus","price_usd":728,"available_seats":5,"refundable":false,"changeable":true,"status":"available","warning":"Three tickets exceed the family airfare cap."},
+    {"option_id":"flt-007","marketing_carrier":"American Airlines","operating_carrier":"American Airlines","flight_number":"AA-SYN-307","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T13:15:00-04:00","arrive_at":"2026-09-07T16:29:00-07:00","stops":0,"duration_minutes":374,"cabin":"Main Cabin","fare_brand":"Main","price_usd":371,"available_seats":0,"refundable":false,"changeable":true,"status":"sold_out"},
+    {"option_id":"flt-008","marketing_carrier":"JetBlue","operating_carrier":"JetBlue","flight_number":"B6-SYN-723","origin":"JFK","destination":"LAX","depart_at":"2026-09-07T17:35:00-04:00","arrive_at":"2026-09-07T20:48:00-07:00","stops":0,"duration_minutes":373,"cabin":"Core","fare_brand":"Blue Extra","price_usd":418,"available_seats":7,"refundable":false,"changeable":true,"status":"cancelled","disruption":"Synthetic schedule cancellation posted after initial search."}
+  ]
+}
