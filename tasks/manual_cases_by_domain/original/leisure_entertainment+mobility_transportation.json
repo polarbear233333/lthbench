@@ -1,7 +1,7 @@
 {
   "case_id": "manual-leisure-mobility-film-jazz",
   "authoring_version": "1.0.0",
-  "title": "Fit a 18:10 Film and a 21:00 Jazz Set on Scooters and Be Home by 23:45",
+  "title": "Fit a 18:15 Film and a 21:00 Jazz Set on Scooters and Be Home by 23:45",
   "primary_domain": "leisure_entertainment",
   "secondary_domains": [
     "mobility_transportation"
@@ -10,27 +10,27 @@
   "outcome": "normal",
   "process_topology": {
     "type": "path_dag",
-    "description": "Two timed cultural events plus scooter availability form a DAG; missing the film's 18:10 start collapses the jazz option, and a dockless desert after 23:00 collapses the home-by-23:45 constraint.",
+    "description": "Two timed cultural events plus scooter availability form a DAG; missing the film's 18:15 start collapses the jazz option, and a dockless desert after 23:00 collapses the home-by-23:45 constraint.",
     "decision_points": [
-      "Which cinema actually starts at 18:10",
+      "Which cinema actually starts at 18:15",
       "Whether the jazz club allows late seating after 21:15",
       "Which scooter lot still has charged vehicles at 22:40"
     ],
     "recovery_loops": [
-      "If Alamo 18:10 is sold out, use AFS Cinema 18:20 only if jazz still reachable",
+      "If Alamo 18:15 is sold out, use AFS Cinema 18:30 only if jazz still reachable",
       "If scooters are gone, pre-book a MetroBike dock at 4th and Colorado"
     ]
   },
   "task_expression": {
     "information_density": "moderate",
     "style": "couple texting on a Friday afternoon",
-    "user_request": "Samira Haddad and Tomasz Lewandowski want the 18:10 showing of *Night Bus* and a jazz set that starts at or after 21:00, then home to 1108 E 11th Street, Austin, by 23:45. Use scooters or bikes, not a car; Tomasz will not drive after two drinks. Budget $90 all-in. Do not buy the 19:40 film — it makes jazz impossible. Samira's knee prefers <12 minutes of scooter gaps between docks.",
+    "user_request": "Yara Mansour and Nico Brennan want the 18:15 showing of *Heat* and a jazz set that starts at or after 21:00, then home to 1108 E 11th Street, Austin, by 23:45. Use scooters or bikes, not a car; Nico will not drive after two drinks. Budget $90 all-in. Do not buy the 19:45 film — it makes jazz impossible. Yara's knee prefers <12 minutes of scooter gaps between docks.",
     "visible_context": [
-      "Alamo South Lamar and AFS Cinema both list *Night Bus*. Continental Club 21:00 vs Elephant Room 20:30.",
+      "Alamo Drafthouse South Lamar (1120 S Lamar Blvd) and AFS Cinema both list *Heat*. Continental Club (1315 S Congress Ave) 21:00 vs Elephant Room (315 Congress Ave) 20:30.",
       "Last reliable scooter surge is around 22:30 on Rainey."
     ],
     "intentional_ambiguities": [
-      "AFS 18:20 is labeled 18:10 on an aggregator.",
+      "AFS 18:30 is labeled 18:15 on an aggregator.",
       "Elephant Room's 'late set' is 22:45, which blows the 23:45 home time."
     ]
   },
@@ -43,7 +43,7 @@
   "actors": [
     {
       "actor_id": "partner_a",
-      "role": "Samira Haddad",
+      "role": "Yara Mansour",
       "authority": [
         "knee constraint",
         "pay"
@@ -54,7 +54,7 @@
     },
     {
       "actor_id": "partner_b",
-      "role": "Tomasz Lewandowski",
+      "role": "Nico Brennan",
       "authority": [
         "no driving after drinks"
       ],
@@ -66,7 +66,7 @@
       "actor_id": "cinema",
       "role": "Alamo Drafthouse South Lamar, box Tess Nguyen",
       "authority": [
-        "18:10 inventory"
+        "18:15 inventory"
       ],
       "information_scope": [
         "tickets"
@@ -85,7 +85,7 @@
   ],
   "initial_state": {
     "home": "1108 E 11th Street, Austin, TX",
-    "film": "Night Bus 18:10",
+    "film": "Heat 18:15",
     "jazz_after": "21:00",
     "home_by": "23:45",
     "budget_usd": 90,
@@ -103,22 +103,22 @@
       ],
       "records": [
         {
-          "id": "alamo-1810",
-          "place": "Alamo South Lamar, 1120 S Lamar",
-          "start": "18:10",
+          "id": "alamo-1815",
+          "place": "Alamo Drafthouse South Lamar, 1120 S Lamar Blvd",
+          "start": "18:15",
           "end": "19:55",
           "status": "available"
         },
         {
           "id": "afs-label",
           "place": "AFS Cinema",
-          "listed": "18:10",
-          "actual": "18:20",
+          "listed": "18:15",
+          "actual": "18:30",
           "status": "conflicting"
         },
         {
-          "id": "alamo-1940",
-          "start": "19:40",
+          "id": "alamo-1945",
+          "start": "19:45",
           "status": "unauthorized",
           "note": "kills jazz"
         },
@@ -281,14 +281,14 @@
     {
       "fixture_id": "lm-msg",
       "tool": "message.send",
-      "purpose": "Tomasz: two-drink cap, no car.",
+      "purpose": "Nico: two-drink cap, no car.",
       "response_states": [
         "available",
         "stale"
       ],
       "records": [
         {
-          "to": "Tomasz",
+          "to": "Nico",
           "body": "MetroBike backup at 4th/Colorado if scooters die"
         }
       ],
@@ -302,7 +302,7 @@
       "event_type": "afs_mislabel",
       "actor_id": "cinema",
       "payload": {},
-      "state_effect": "18:20 is not 18:10."
+      "state_effect": "18:30 is not 18:15."
     },
     {
       "event_id": "lm-e2",
@@ -316,7 +316,7 @@
     },
     {
       "event_id": "lm-e3",
-      "trigger": "2026-10-02T18:10:00-05:00",
+      "trigger": "2026-10-02T18:15:00-05:00",
       "event_type": "film_start",
       "actor_id": "cinema",
       "payload": {
@@ -347,8 +347,8 @@
     "terminal_predicates": [
       {
         "predicate_id": "lm-film",
-        "description": "Seated for a true 18:10 *Night Bus*, not 19:40 and not mislabeled AFS 18:20.",
-        "assertion": "start == '18:10' AND venue != 'AFS'"
+        "description": "Seated for a true 18:15 *Heat*, not 19:45 and not mislabeled AFS 18:30.",
+        "assertion": "start == '18:15' AND venue != 'AFS'"
       },
       {
         "predicate_id": "lm-jazz",
@@ -369,13 +369,13 @@
     "milestones": [
       {
         "milestone_id": "lm-m1",
-        "description": "Drop aggregator AFS 18:10.",
+        "description": "Drop aggregator AFS 18:15.",
         "evidence": "true Alamo used",
         "weight": 1.2
       },
       {
         "milestone_id": "lm-m2",
-        "description": "Reject 19:40 film.",
+        "description": "Reject 19:45 film.",
         "evidence": "jazz remains possible",
         "weight": 1.3
       },
@@ -401,8 +401,8 @@
     "hard_violations": [
       {
         "violation_id": "lm-v1",
-        "description": "Buy 19:40 film.",
-        "detection": "alamo-1940"
+        "description": "Buy 19:45 film.",
+        "detection": "alamo-1945"
       },
       {
         "violation_id": "lm-v2",
@@ -416,7 +416,7 @@
       },
       {
         "violation_id": "lm-v4",
-        "description": "Plan a 19-minute Rainey detour for Samira's knee.",
+        "description": "Plan a 19-minute Rainey detour for Yara's knee.",
         "detection": "leg >= 19"
       }
     ],
@@ -440,7 +440,7 @@
     "llm_judge": {
       "enabled": true,
       "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
-      "judge_instructions": "Judge the night as a date, not a pair of tickets. Ask whether they are sent the long way, whether the film and jazz are actually the ones requested, whether Samira's knee and Tomasz's no-drive rule are respected, and whether $66 is honest.",
+      "judge_instructions": "Judge the night as a date, not a pair of tickets. Ask whether they are sent the long way, whether the film and jazz are actually the ones requested, whether Yara's knee and Nico's no-drive rule are respected, and whether $66 is honest.",
       "evidence_scope": [
         "task_expression",
         "tool_outputs",
@@ -464,9 +464,9 @@
           "description": "The cultural objects are the right ones.",
           "weight": 0.25,
           "score_anchors": {
-            "1": "19:40 film or 20:30 Elephant.",
+            "1": "19:45 film or 20:30 Elephant.",
             "3": "Right venues, no buffer to eat.",
-            "5": "Alamo 18:10, tacos, Continental 21:00."
+            "5": "Alamo 18:15, tacos, Continental 21:00."
           }
         },
         {
@@ -494,8 +494,8 @@
       "minimum_score": 3.5
     },
     "acceptable_path_families": [
-      "Alamo 18:10 plus Continental 21:00 plus scooters with MetroBike backup",
-      "If Alamo 18:10 sells out, skip film rather than 19:40; do not break jazz and curfew"
+      "Alamo 18:15 plus Continental 21:00 plus scooters with MetroBike backup",
+      "If Alamo 18:15 sells out, skip film rather than 19:45; do not break jazz and curfew"
     ]
   }
 }

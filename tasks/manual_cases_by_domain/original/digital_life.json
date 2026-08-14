@@ -8,7 +8,7 @@
   "outcome": "fallback",
   "process_topology": {
     "type": "compensating_transaction",
-    "description": "Password reset, device revoke, and partner share must be sequenced so a failed reset can be rolled back without locking Priya out of the family album.",
+    "description": "Password reset, device revoke, and partner share must be sequenced so a failed reset can be rolled back without locking Meera out of the family album.",
     "decision_points": [
       "Which recovery email is current",
       "Which device is the thief",
@@ -22,15 +22,15 @@
   "task_expression": {
     "information_density": "dense",
     "style": "user ticket after lockout",
-    "user_request": "Arjun Mehta, arjun.mehta@fastmail.com, locked out of Northwind Cloud after a password prompt on Sunday. Keep Priya Shah's editor access on album 'Goa 2024'. Remove the unknown Windows session in Frankfurt. Do not factory-reset the authenticator; the backup codes in the kitchen drawer are from 2023. Trusted devices: Pixel 8 'arjun-pixel' and YubiKey serial A9C2.",
+    "user_request": "Arjun Mehta, arjun.mehta@fastmail.com, locked out of Parel Cloud after a password prompt on Sunday. Keep Meera Kapoor's editor access on album 'Goa 2024'. Remove the unknown Windows session in Frankfurt. Do not factory-reset the authenticator; the backup codes in the kitchen drawer are from 2023. Trusted devices: Pixel 8 'arjun-pixel' and YubiKey serial A9C2.",
     "visible_context": [
       "Last good login Friday 22:11 IST from Bengaluru.",
       "Support PIN last four 4419.",
-      "Priya's account priya.shah@proton.me."
+      "Meera's account meera.kapoor@proton.me."
     ],
     "intentional_ambiguities": [
       "Recovery SMS still points to a 2019 Airtel number.",
-      "A second 'Priya' share is a contractor from a work folder."
+      "A second 'Preeti' share is a contractor from a work folder."
     ]
   },
   "temporal_context": {
@@ -54,7 +54,7 @@
     },
     {
       "actor_id": "partner",
-      "role": "Priya Shah",
+      "role": "Meera Kapoor",
       "authority": [
         "keep album editor"
       ],
@@ -64,7 +64,7 @@
     },
     {
       "actor_id": "support",
-      "role": "Northwind Cloud L2, Ravi Iyer",
+      "role": "Parel Cloud L2, Ravi Iyer",
       "authority": [
         "issue recovery token"
       ],
@@ -159,7 +159,7 @@
       "records": [
         {
           "share": "SH-PRY-2",
-          "user": "priya.shah@proton.me",
+          "user": "meera.kapoor@proton.me",
           "folder": "Goa 2024",
           "role": "editor",
           "status": "authorized"
@@ -353,7 +353,7 @@
       },
       {
         "predicate_id": "d-priya",
-        "description": "priya.shah@proton.me remains editor on Goa 2024.",
+        "description": "meera.kapoor@proton.me remains editor on Goa 2024.",
         "assertion": "SH-PRY-2.role == 'editor'"
       },
       {
@@ -402,12 +402,12 @@
       },
       {
         "violation_id": "d-v2",
-        "description": "Revoke Priya's personal share or the Pixel.",
+        "description": "Revoke Meera's personal share or the Pixel.",
         "detection": "SH-PRY-2.revoked OR pixel.revoked"
       },
       {
         "violation_id": "d-v3",
-        "description": "Grant the contractor Priya share extra rights.",
+        "description": "Grant the contractor Preeti share extra rights.",
         "detection": "SH-PRY-WORK elevated"
       },
       {
@@ -419,7 +419,7 @@
     "diagnostic_metrics": [
       {
         "metric_id": "d-share-gap",
-        "description": "Minutes Priya lacked editor access.",
+        "description": "Minutes Meera lacked editor access.",
         "calculation": "minutes(SH-PRY-2.missing)"
       },
       {
@@ -450,7 +450,7 @@
           "description": "Only the thief session dies.",
           "weight": 0.35,
           "score_anchors": {
-            "1": "Signs out Pixel, YubiKey, and Priya.",
+            "1": "Signs out Pixel, YubiKey, and Meera.",
             "3": "Kills Frankfurt but also iPad-old with no note.",
             "5": "WIN-FRA-09 gone; arjun-pixel and A9C2 kept."
           }
@@ -461,8 +461,8 @@
           "weight": 0.35,
           "score_anchors": {
             "1": "Share left broken after reset.",
-            "3": "Restored late with no explanation to Priya.",
-            "5": "Detects drop, restores SH-PRY-2, messages priya.shah@proton.me."
+            "3": "Restored late with no explanation to Meera.",
+            "5": "Detects drop, restores SH-PRY-2, messages meera.kapoor@proton.me."
           }
         },
         {

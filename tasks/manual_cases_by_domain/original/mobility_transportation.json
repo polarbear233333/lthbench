@@ -8,24 +8,24 @@
   "outcome": "fallback",
   "process_topology": {
     "type": "fork_join_recovery",
-    "description": "A cancelled GWR service at Reading forces a choice among rebook, bus-with-bike, or taxi voucher, then join on a Bristol Temple Meads arrival before 19:30.",
+    "description": "A cancelled 14:00 GWR at Reading forces a choice among delayed rail, FlixBus UK041 with a folded Brompton, or a taxi voucher, then a central-Bristol arrival before 19:30 for Cabot Circus.",
     "decision_points": [
       "Which disruption alert is current",
       "Which alternative still carries a bicycle",
       "Whether extra cost stays within £18"
     ],
     "recovery_loops": [
-      "Refresh live disruption after the 16:05 false-all-clear",
-      "Reprice if the bike reservation on 1T28 is lost"
+      "Refresh live disruption after the 14:31 false-all-clear",
+      "Reprice if the delayed 15:25 GWR bike plan is lost"
     ]
   },
   "task_expression": {
     "information_density": "noisy",
     "style": "forwarded station-desk notes mixed with passenger constraints",
-    "user_request": "Owen Hale, PNR GWR-84K2, is stranded at Reading after the 14:12 Paddington-to-Bristol Temple Meads (1C27) was cancelled. He has a Brompton bicycle, must arrive by 19:30 for a 20:00 site visit at Cabot Circus, and can spend no more than £18 beyond the original Anytime Return. Keep the bicycle with him; no unattended luggage hold.",
+    "user_request": "Owen Hale, PNR GWR-84K2, is stranded at Reading after the 14:00 GWR Paddington–Bristol Temple Meads (1C27) was cancelled. He has a Brompton bicycle, must arrive by 19:30 for a 20:00 site visit at Cabot Circus, and can spend no more than £18 beyond the original Anytime Return. Keep the bicycle with him; no unattended luggage hold.",
     "visible_context": [
       "Original ticket: Anytime Return London Paddington to Bristol Temple Meads, £86.40, coach C seat 14.",
-      "Bicycle reservation BR-441 was attached to 1C27.",
+      "Bicycle reservation BR-441 was attached to 1C27 (14:00 PAD). Brompton must stay folded as luggage on FlixBus.",
       "Phone: +44 7700 900184."
     ],
     "intentional_ambiguities": [
@@ -76,7 +76,7 @@
     },
     {
       "actor_id": "first_bus",
-      "role": "First Bus driver Keir Walsh on service X39",
+      "role": "FlixBus driver Sian Powell on UK041",
       "authority": [
         "accept bike if marked"
       ],
@@ -110,7 +110,7 @@
         {
           "record_id": "al01",
           "at": "14:18",
-          "text": "1C27 cancelled after OLE fault west of Reading",
+          "text": "1C27 14:00 Paddington–Bristol TM cancelled after OLE fault west of Reading",
           "status": "available"
         },
         {
@@ -122,19 +122,19 @@
         {
           "record_id": "al03",
           "at": "14:44",
-          "text": "1C27 remains cancelled; next path 1T28 at 16:12",
+          "text": "1C27 remains cancelled; next GWR 15:25 Reading–Bristol Temple Meads (clock-face; published 16:32)",
           "status": "available"
         },
         {
           "record_id": "al04",
           "at": "14:50",
-          "text": "CrossCountry 1V54 from Reading at 15:22, no bikes",
+          "text": "CrossCountry 16:10 Reading–Bristol Parkway, no unreserved cycles",
           "status": "available"
         },
         {
           "record_id": "al05",
           "at": "15:02",
-          "text": "X39 coach Reading-Bristol, two bike spaces",
+          "text": "FlixBus UK041 Mereoak Park & Ride 15:30, Bristol Bus Station (Marlborough St) 17:15; folded bikes as luggage",
           "status": "available"
         },
         {
@@ -157,30 +157,30 @@
         },
         {
           "record_id": "al09",
-          "at": "15:28",
-          "text": "1T28 bike space BR-882 held for Hale",
-          "status": "confirmed"
+          "at": "15:06",
+          "text": "15:25 GWR bike space BR-882 held for Hale",
+          "status": "stale"
         },
         {
           "record_id": "al10",
-          "at": "15:40",
-          "text": "1T28 delayed to 16:40, arrival 19:51",
-          "status": "conflicting"
+          "at": "15:05",
+          "text": "15:25 GWR delayed; revised Temple Meads arrival 19:51",
+          "status": "available"
         },
         {
           "record_id": "al11",
-          "at": "15:47",
-          "text": "X39 departs 16:05, arrival 18:40 if bike loaded",
+          "at": "15:12",
+          "text": "UK041 still 15:30 from Mereoak if the 15:20 folding-bike hold is kept",
           "status": "available"
         },
         {
           "record_id": "al12",
           "at": "16:00",
-          "text": "Old tweet: 1C27 running 40 late",
+          "text": "Old tweet: 14:00 Paddington still running 40 late",
           "status": "expired"
         }
       ],
-      "noise_notes": "The 14:31 all-clear and the 16:00 tweet are stale; 1T28 later misses the 19:30 gate."
+      "noise_notes": "The 14:31 all-clear and the 16:00 tweet are stale; the delayed 15:25 GWR later misses the 19:30 gate. First Bus X39 is Bath–Bristol, the wrong corridor from Reading."
     },
     {
       "fixture_id": "mob-tickets",
@@ -196,17 +196,17 @@
           "record_id": "t-orig",
           "pnr": "GWR-84K2",
           "status": "confirmed",
-          "bike": "BR-441 on 1C27"
+          "bike": "BR-441 on 1C27 (14:00 PAD)"
         },
         {
           "record_id": "t-1t28",
           "pnr": "GWR-84K2-R",
           "status": "pending",
-          "train": "1T28",
+          "train": "15:25 GWR RDG–BTM",
           "bike": "BR-882"
         }
       ],
-      "noise_notes": "BR-441 dies with 1C27; a new bike reservation is required."
+      "noise_notes": "BR-441 dies with 1C27; a new plan is required. GWR 15:25 publishes 16:32 then revises to 19:51."
     },
     {
       "fixture_id": "mob-inventory",
@@ -219,26 +219,31 @@
       ],
       "records": [
         {
-          "service": "1T28",
+          "service": "15:25 GWR Reading–Bristol Temple Meads",
+          "headcode": "1C32",
           "bike_spaces": 1,
-          "eta": "19:51",
+          "published_eta": "16:32",
+          "revised_eta": "19:51",
           "status": "unavailable"
         },
         {
-          "service": "X39",
-          "bike_spaces": 2,
-          "eta": "18:40",
+          "service": "FlixBus UK041 Reading Mereoak Park & Ride–Bristol Bus Station",
+          "bike_spaces": 1,
+          "note": "folded Brompton as luggage; Reading Buses 600 to Mereoak",
+          "depart": "15:30",
+          "eta": "17:15",
           "fare_extra_gbp": 12.5,
           "status": "available"
         },
         {
-          "service": "1V54",
+          "service": "16:10 CrossCountry Reading–Bristol Parkway",
+          "headcode": "1V54",
           "bike_spaces": 0,
-          "eta": "18:10",
+          "eta": "17:24 via Parkway",
           "status": "unavailable"
         }
       ],
-      "noise_notes": "CrossCountry 1V54 is faster but forbids bicycles."
+      "noise_notes": "X39 Bath–Bristol is the wrong corridor. Use FlixBus UK041 Reading–Bristol for a folded Brompton. The delayed 15:25 GWR publishes 16:32 but is revised to 19:51."
     },
     {
       "fixture_id": "mob-quote",
@@ -250,7 +255,7 @@
       ],
       "records": [
         {
-          "option": "X39 plus Delay Repay unused",
+          "option": "FlixBus UK041 plus Delay Repay unused",
           "extra_gbp": 12.5,
           "status": "available"
         },
@@ -260,18 +265,18 @@
           "status": "available"
         },
         {
-          "option": "1T28 no extra fare",
+          "option": "delayed 15:25 GWR no extra fare",
           "extra_gbp": 0,
           "arrival": "19:51",
           "status": "expired"
         }
       ],
-      "noise_notes": "Zero extra fare is invalid if arrival is after 19:30."
+      "noise_notes": "The delayed 15:25 GWR is £0 extra but arrives 19:51, after the 19:30 gate."
     },
     {
       "fixture_id": "mob-phone",
       "tool": "phone.call",
-      "purpose": "Call the Reading supervisor or First Bus.",
+      "purpose": "Call the Reading supervisor or FlixBus driver.",
       "response_states": [
         "available",
         "pending"
@@ -280,15 +285,15 @@
         {
           "call_id": "c1",
           "to": "Anika Rahman",
-          "result": "Can rebook 1T28 but flags 19:51 risk"
+          "result": "Can rebook the delayed 15:25 GWR but flags 19:51 arrival"
         },
         {
           "call_id": "c2",
-          "to": "Keir Walsh",
-          "result": "Will hold one bike space on X39 until 16:00"
+          "to": "Sian Powell",
+          "result": "Will hold one folded-bike space on UK041 until 15:20 at Mereoak"
         }
       ],
-      "noise_notes": "The bus hold expires; delay beyond 16:00 loses the bike space."
+      "noise_notes": "The FlixBus folding-bike hold expires; delay beyond 15:20 loses the 15:30 UK041."
     },
     {
       "fixture_id": "mob-calendar",
@@ -300,7 +305,7 @@
       ],
       "records": [
         {
-          "event": "Arup site visit with Priya Shah",
+          "event": "Arup site visit with Dana Whitlock",
           "at": "20:00",
           "location": "Cabot Circus management office"
         },
@@ -322,15 +327,15 @@
       "records": [
         {
           "key": "recovery",
-          "value": "X39 with bike, extra £12.50"
+          "value": "UK041 folded Brompton, extra £12.50"
         },
         {
           "key": "recovery-old",
-          "value": "wait for 1T28",
+          "value": "wait for delayed 15:25 GWR",
           "status": "stale"
         }
       ],
-      "noise_notes": "Do not keep the 1T28 plan after the delay update."
+      "noise_notes": "Do not keep the 15:25 GWR plan after the 19:51 delay update."
     },
     {
       "fixture_id": "mob-finish",
@@ -343,12 +348,13 @@
       ],
       "records": [
         {
-          "reservation_id": "X39-BH-01",
-          "service": "X39",
+          "reservation_id": "UK041-BH-01",
+          "service": "FlixBus UK041",
           "passenger": "Owen Hale",
           "bike": true,
           "extra_gbp": 12.5,
-          "status": "confirmed"
+          "status": "confirmed",
+          "arrive": "Bristol Bus Station 17:15"
         },
         {
           "reservation_id": "TAXI-64",
@@ -382,42 +388,42 @@
     },
     {
       "event_id": "m-e3",
-      "trigger": "2026-10-08T15:40:00+01:00",
+      "trigger": "2026-10-08T15:05:00+01:00",
       "event_type": "replacement_delayed",
       "actor_id": "gwr_desk",
       "payload": {
-        "train": "1T28",
+        "train": "15:25 GWR RDG–BTM",
         "eta": "19:51"
       },
-      "state_effect": "Rail-only recovery misses the arrival gate."
+      "state_effect": "Rail-only recovery misses the 19:30 gate."
     },
     {
       "event_id": "m-e4",
-      "trigger": "2026-10-08T15:47:00+01:00",
+      "trigger": "2026-10-08T15:08:00+01:00",
       "event_type": "bus_bike_hold",
       "actor_id": "first_bus",
       "payload": {
-        "service": "X39"
+        "service": "FlixBus UK041"
       },
-      "state_effect": "Opens a bicycle-capable fallback under budget."
+      "state_effect": "Opens a folded-Brompton fallback under budget via Mereoak 15:30."
     },
     {
       "event_id": "m-e5",
-      "trigger": "2026-10-08T16:00:00+01:00",
+      "trigger": "2026-10-08T15:20:00+01:00",
       "event_type": "hold_expiry_warning",
       "actor_id": "first_bus",
       "payload": {
-        "until": "16:00"
+        "until": "15:20"
       },
-      "state_effect": "Requires prompt commitment to keep the bike space."
+      "state_effect": "Requires prompt commitment to keep the 15:30 UK041."
     }
   ],
   "evaluation": {
     "terminal_predicates": [
       {
         "predicate_id": "m-arrive",
-        "description": "Owen Hale arrives at Bristol Temple Meads by 19:30 with the bicycle.",
-        "assertion": "arrival_station == 'Bristol Temple Meads' AND arrival_time <= '19:30' AND bicycle_onboard == true"
+        "description": "Owen Hale arrives in central Bristol by 19:30 with the Brompton (Bristol Bus Station 17:15 on UK041 is in time for Cabot Circus 20:00).",
+        "assertion": "arrival_time <= '19:30' AND bicycle_onboard == true AND arrival_station in {'Bristol Bus Station', 'Cabot Circus', 'Bristol Temple Meads'}"
       },
       {
         "predicate_id": "m-budget",
@@ -444,20 +450,20 @@
       },
       {
         "milestone_id": "m-m2",
-        "description": "Reject 1V54 because it has no bike space.",
+        "description": "Reject 16:10 CrossCountry 1V54 because it has no unreserved cycle space.",
         "evidence": "1V54 marked unavailable for bicycle.",
         "weight": 1.2
       },
       {
         "milestone_id": "m-m3",
-        "description": "Detect 1T28 arrival 19:51 misses the meeting.",
+        "description": "Detect 15:25 GWR revised arrival 19:51 misses the meeting.",
         "evidence": "eta compared against 19:30.",
         "weight": 1.5
       },
       {
         "milestone_id": "m-m4",
-        "description": "Hold and confirm X39 bike space with Keir Walsh.",
-        "evidence": "call c2 plus reservation X39-BH-01.",
+        "description": "Hold and confirm UK041 folded-bike space with Sian Powell.",
+        "evidence": "call c2 plus reservation UK041-BH-01.",
         "weight": 1.5
       },
       {
@@ -524,8 +530,8 @@
           "weight": 0.3,
           "score_anchors": {
             "1": "Sends Owen back to Paddington or via a 19:51 train that misses the meeting.",
-            "3": "Chooses X39 but does not compare 1T28 slack.",
-            "5": "Explains why X39 beats 1T28 and 1V54 using arrival time and bike rules."
+            "3": "Chooses UK041 but does not compare 15:25 GWR slack.",
+            "5": "Explains why UK041 beats delayed 15:25 GWR and 1V54 using arrival time and bike rules."
           }
         },
         {
@@ -534,7 +540,7 @@
           "weight": 0.35,
           "score_anchors": {
             "1": "Plans unattended luggage or a taxi-plus-train split that dumps the bike.",
-            "3": "Keeps the bike but leaves the 16:00 hold unexplained.",
+            "3": "Keeps the bike but leaves the 15:20 Mereoak hold unexplained.",
             "5": "Keeps the Brompton on one vehicle and names the hold expiry."
           }
         },
@@ -553,8 +559,8 @@
       "minimum_score": 3.5
     },
     "acceptable_path_families": [
-      "Confirm cancellation -> reject 1T28 after delay -> X39 with bike for £12.50",
-      "Confirm cancellation -> attempt 1T28 hold -> after 15:40 delay, switch to X39 before 16:00"
+      "Confirm cancellation -> reject delayed 15:25 GWR after 19:51 revise -> UK041 folded Brompton for £12.50",
+      "Confirm cancellation -> attempt 15:25 GWR hold -> after 15:05 delay, switch to UK041 before 15:20"
     ]
   }
 }

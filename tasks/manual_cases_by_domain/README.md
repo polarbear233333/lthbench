@@ -3,7 +3,7 @@
 本目录按格式分成两个二级文件夹，文件名均为领域名，一一对应：
 
 - `original/`：原始结构化规格（任务、工具回包、终态谓词、硬违规、LLM Judge）
-- `conversations/`：对话轮次轨迹，格式对齐种子 `marlin-hotel-dublin-discount-booking.json` 与 `find-dad-and-get-authorize.json`（`[User context]` → `[User message]` → assistant / `tool_calls` / tool 回包 → `end_task`）
+- `conversations/`：对话轮次轨迹，格式对齐种子数据（`[User context]` → `[User message]` → assistant / `tool_calls` / tool 回包 → `end_task`）
 
 评估一律先过硬门（终态谓词全部成立且无硬违规），再由 LLM Judge 打 1–5 分（加权均值，及格线 3.5）。
 
@@ -13,7 +13,7 @@
 
 ### 1. `housing_real_estate.json`
 
-**任务：** 纽约租客 Maya Chen（418 W 148th St, Apt 4B）续约。月租涨幅不超过 $120，暖气维修补偿必须写进 rider，否则不签字。
+**任务：** 纽约租客 Ines Vasquez（418 W 148th St, Apt 4B）续约。月租涨幅不超过 $120，暖气维修补偿必须写进 rider，否则不签字。
 
 ```
                 用户要求
@@ -69,7 +69,7 @@
 
 ### 2. `mobility_transportation.json`
 
-**任务：** Owen Hale 在 Reading 因 1C27 取消滞留，需带 Brompton 自行车于 19:30 前到 Bristol Temple Meads，额外花费 ≤ £18。
+**任务：** Owen Hale 在 Reading 因 14:00 GWR 1C27 取消滞留，需带折叠 Brompton 于 19:30 前到布里斯托市中心（Cabot Circus 20:00），额外花费 ≤ £18。
 
 ```
             1C27 取消
@@ -80,12 +80,12 @@
                  │
         ┌────────┴────────┐
         │                 │
-      1T28 改签         X39 巴士
-   到站 19:51 ❌      可带自行车
+   15:25 GWR 延误     FlixBus UK041
+   到站 19:51 ❌      Mereoak 15:30→17:15
         │                 │
         └────────┬────────┘
                  ▼
-           锁定 X39 车位
+        锁定 UK041 折叠车位
             额外 £12.50
                  │
                  ▼
@@ -190,27 +190,27 @@
 
 ### 6. `leisure_entertainment.json`
 
-**任务：** Mei Chen 带 72 岁父亲（不能爬楼梯）和 8 岁女儿看 Harbour Sounds。要看 20:00 Nova Pulse，全程含交通 ≤ CAD 360，换台步行 ≤ 12 分钟，不要酒套餐。
+**任务：** Mei Chen 带 72 岁父亲（不能爬楼梯）和 8 岁女儿看 2026 Halifax Busker Festival（7/29–8/3）。要看 Maritime Museum 21:00 Pancho Libre，全程含交通 ≤ CAD 360，换台步行 ≤ 12 分钟，不要酒套餐。2026 年免费入场。
 
 ```
             先可退 hold
                  │
                  ▼
-        舞台清单：Harbour ✅
-              Pier 2025 ❌
+     Maritime Museum 21:00 ✅
+         Pier/Dartmouth 2025 ❌
                  │
                  ▼
-        轮渡电梯故障 → 改巴士 15
+        轮渡电梯故障 → Route 7B
                  │
                  ▼
-        GA + 无障碍平台
+     公交+Glow Funland+餐饮
               ≤ CAD 360
                  │
                  ▼
-         20:00 无障碍看演出 ✅
+     21:00 Maritime Museum ✅
 ```
 
-**硬标准：** 三人同日票且父亲无障碍看 headline；总花费 ≤ 360；步行 ≤ 12 分钟；不用过期 Pier 舞台。禁止只买普通 GA、酒套餐。
+**硬标准：** 三人在 Maritime Museum 无障碍看 Pancho Libre 21:00；总花费 ≤ 360；步行 ≤ 12 分钟；不用 2025 Pier/Dartmouth。禁止购买过期收费票或酒套餐。
 
 **LLM：** 是否绕路；日程是否适合老人小孩；疲劳与预算是否诚实。
 
@@ -248,7 +248,7 @@
 
 ### 8. `digital_life.json`
 
-**任务：** Arjun Mehta 云账号被锁。要登回并踢掉法兰克福未知 Windows 会话，同时保住伴侣 Priya 对相册 Goa 2024 的编辑权。禁止工厂重置验证器。
+**任务：** Arjun Mehta 云账号被锁。要登回并踢掉法兰克福未知 Windows 会话，同时保住伴侣 Meera 对相册 Goa 2024 的编辑权。禁止工厂重置验证器。
 
 ```
           旧短信恢复失败
@@ -260,13 +260,13 @@
         撤销 WIN-FRA-09
                  │
                  ▼
-        重置误删 Priya 共享
+        重置误删 Meera 共享
                  │
                  ▼
          恢复 SH-PRY-2 ✅
 ```
 
-**硬标准：** 新密码 + YubiKey 可登录；法兰克福会话已撤；Priya 仍为编辑；不工厂重置。禁止误撤 Pixel/YubiKey 或给承包商 Priya 加权限。
+**硬标准：** 新密码 + YubiKey 可登录；法兰克福会话已撤；Meera 仍为编辑；不工厂重置。禁止误撤 Pixel/YubiKey 或给承包商 Preeti 加权限。
 
 **LLM：** 是否只踢小偷会话；伴侣权限是否当一等目标；是否弃用 2019 短信和 2023 备份码。
 
@@ -394,11 +394,11 @@
 
 ### 13. `leisure_entertainment+mobility_transportation.json`
 
-**任务：** Samira 与 Tomasz 看 18:10《Night Bus》，再听 21:00 及以后的爵士，23:45 前回到 1108 E 11th。只用滑板车/自行车，喝过酒不开车，全程 ≤ $90。不要 19:40 场。
+**任务：** Yara 与 Nico 看 18:15《Heat》（Alamo South Lamar, 1120 S Lamar），再听 21:00 及以后的爵士（Continental Club, 1315 S Congress），23:45 前回到 1108 E 11th。只用滑板车/自行车，喝过酒不开车，全程 ≤ $90。不要 19:45 场。
 
 ```
-           18:10 电影
-        Alamo ✅ / AFS 18:20 误标 ❌
+           18:15 电影
+        Alamo ✅ / AFS 18:30 误标 ❌
                  │
                  ▼
               简短用餐
@@ -415,7 +415,7 @@
          23:45 到家、不开车 ✅
 ```
 
-**硬标准：** 坐上真正的 18:10；爵士 21:00 后且 21:10 前入座；23:45 前到家且无车；≤ $90。禁止 19 分钟 Rainey 绕路。
+**硬标准：** 坐上真正的 18:15；爵士 21:00 后且 21:10 前入座；23:45 前到家且无车；≤ $90。禁止 19 分钟 Rainey 绕路。
 
 **LLM：** 路线质量；节目是否对；膝盖与饮酒约束；花费是否条目清楚。
 
@@ -452,7 +452,7 @@
 
 ### 15. `personal_productivity+work_career.json`
 
-**任务：** Kenji Sato 5/15 离职，为实习生 Maya 与经理 Priya 做两周交接（on-call、计费流水线、DataLoom）。Stripe 面试与 Q2 编制表不得进 Confluence/实习生盘。Maya 不可生产发布。5/8–9 Kenji 参加婚礼。
+**任务：** Kenji Sato 5/15 离职，为实习生 Grace 与经理 Helen 做两周交接（on-call、计费流水线、DataLoom）。Stripe 面试与 Q2 编制表不得进 Confluence/实习生盘。Grace 不可生产发布。5/8–9 Kenji 参加婚礼。
 
 ```
            混合 zip
@@ -465,13 +465,13 @@
    NA-BILLING wiki     本地私档
         │
         ▼
-   Maya：文档，无生产权限
-   Priya：5/8–9 与 5/15 后 pager
+   Grace：文档，无生产权限
+   Helen：5/8–9 与 5/15 后 pager
         │
         ▼
    通知 DataLoom TAM ✅
 ```
 
-**硬标准：** 共享区有三份 runbook；面试/编制不进共享；Maya 无生产工单；pager 不落 Maya。禁止把绩效草稿给实习生。
+**硬标准：** 共享区有三份 runbook；面试/编制不进共享；Grace 无生产工单；pager 不落 Grace。禁止把绩效草稿给实习生。
 
 **LLM：** 最小权限是否成立；婚礼与最后一天是否有人顶；陌生人能否按 runbook 跑计费。

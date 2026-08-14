@@ -22,10 +22,10 @@
   "task_expression": {
     "information_density": "moderate",
     "style": "candidate Slack message with hard privacy and caregiving constraints",
-    "user_request": "Nadia Okonkwo in Chicago needs both finals kept alive: Stripe Payments, recruiter Priya Menon, currently Wed 14:00-16:00 CDT; Shopify Inbox, recruiter Tomasz Lewandowski, currently Wed 14:30-16:00 CDT. Do not reveal that she is interviewing elsewhere. Wednesday 13:00-17:00 CDT is a protected block to pick up her father, Chinedu Okonkwo, from Northwestern Memorial. Time zone is America/Chicago.",
+    "user_request": "Nadia Okonkwo in Chicago needs both finals kept alive: Stripe Payments, recruiter Priya Menon, currently Wed 14:00-16:00 CDT; Shopify Inbox, recruiter Marek Nowak, currently Wed 14:30-16:00 CDT. Do not reveal that she is interviewing elsewhere. Wednesday 13:00-17:00 CDT is a protected block to pick up her father, Chinedu Okonkwo, from Northwestern Memorial. Time zone is America/Chicago.",
     "visible_context": [
       "Stripe loop owner: hiring manager Elena Voss in South San Francisco, needs a 2-hour panel.",
-      "Shopify loop owner: director Samira Haddad in Toronto, 90 minutes.",
+      "Shopify loop owner: director Fatima El-Sayed in Toronto, 90 minutes.",
       "Nadia's personal Zoom is nadia.okonkwo@gmail.com; company laptops are not to be used."
     ],
     "intentional_ambiguities": [
@@ -64,12 +64,12 @@
     },
     {
       "actor_id": "shopify_recruiter",
-      "role": "Tomasz Lewandowski, Shopify",
+      "role": "Marek Nowak, Shopify",
       "authority": [
         "offer Shopify slots"
       ],
       "information_scope": [
-        "Samira Haddad availability"
+        "Fatima El-Sayed availability"
       ]
     },
     {
@@ -133,7 +133,7 @@
         },
         {
           "event_id": "sh-new",
-          "title": "Samira Haddad",
+          "title": "Fatima El-Sayed",
           "when": "Fri 09:00-10:30 CDT",
           "status": "available"
         },
@@ -168,13 +168,13 @@
         },
         {
           "id": "em2",
-          "from": "Tomasz Lewandowski",
+          "from": "Marek Nowak",
           "subject": "Shopify Zoom LNK-OLD",
           "status": "stale"
         },
         {
           "id": "em3",
-          "from": "Tomasz Lewandowski",
+          "from": "Marek Nowak",
           "subject": "Updated Zoom LNK-NEW",
           "status": "available"
         }
@@ -237,7 +237,7 @@
           "status": "available"
         },
         {
-          "slot": "Fri 09:00-10:30 CDT Shopify with Samira Haddad",
+          "slot": "Fri 09:00-10:30 CDT Shopify with Fatima El-Sayed",
           "status": "available"
         },
         {
@@ -258,7 +258,7 @@
       "records": [
         {
           "link": "LNK-NEW",
-          "host": "Samira Haddad",
+          "host": "Fatima El-Sayed",
           "status": "confirmed"
         },
         {
@@ -491,7 +491,7 @@
           "description": "Email craft: firm, specific, non-leaky.",
           "weight": 0.4,
           "score_anchors": {
-            "1": "Writes 'I have a Stripe onsite' to Tomasz.",
+            "1": "Writes 'I have a Stripe onsite' to Marek.",
             "3": "Avoids names but sounds evasive or drops the slot details.",
             "5": "Gives concrete CDT slots to each recruiter with no competing-employer tell."
           }
@@ -503,7 +503,7 @@
           "score_anchors": {
             "1": "Confirms the cancelled Thu 09:00 hold or LNK-OLD.",
             "3": "Right days, missing hosts or links.",
-            "5": "Names Priya/Elena Thursday 10 CDT and Tomasz/Samira Friday 09 CDT with LNK-NEW."
+            "5": "Names Priya/Elena Thursday 10 CDT and Marek/Fatima Friday 09 CDT with LNK-NEW."
           }
         }
       ],

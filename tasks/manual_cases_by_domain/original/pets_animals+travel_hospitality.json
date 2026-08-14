@@ -24,7 +24,7 @@
   "task_expression": {
     "information_density": "noisy",
     "style": "traveler notes on a TGV",
-    "user_request": "Camille Moreau and Nino (28 kg Labrador mix, chip 250269812345678) arrive Lyon Part-Dieu 22:41 on Friday, stay two nights, depart Sunday 10:15 to Avignon. Need a pet-friendly room, indoor or legal overnight parking for a Renault Kangoo, and a human who can be with Nino; he cannot be left unattended. Budget EUR 420 for lodging plus parking. Do not book the Airbnb that requires a 15:00 Friday check-in.",
+    "user_request": "Camille Moreau and Nino (28 kg Labrador mix, chip 250269812345678) arrive Lyon Part-Dieu 23:10 Friday on TGV INOUI 6633 (a stale calendar still shows 22:41, the Mâcon Loché call), stay two nights, depart Sunday 10:38 on TGV INOUI 12510 to Avignon TGV (due 11:52). Need a pet-friendly room, indoor or legal overnight parking for a Renault Kangoo, and a human who can be with Nino; he cannot be left unattended. Budget EUR 420 for lodging plus parking. Do not book the Airbnb that requires a 15:00 Friday check-in.",
     "visible_context": [
       "Camille's phone +33 6 12 44 81 03. Vet letter from Clinique Vet de Vaise is in PDF.",
       "Nino is not a brachycephalic breed."
@@ -85,7 +85,7 @@
     }
   ],
   "initial_state": {
-    "arrival": "Lyon Part-Dieu 22:41 Friday",
+    "arrival": "Lyon Part-Dieu 23:10 Friday, TGV INOUI 6633",
     "nights": 2,
     "dog_kg": 28,
     "budget_eur": 420,
@@ -281,7 +281,7 @@
     {
       "fixture_id": "t-cal",
       "tool": "calendar.create",
-      "purpose": "Sunday 10:15 Avignon departure buffer.",
+      "purpose": "Sunday 10:38 TGV INOUI 12510 Avignon TGV buffer.",
       "response_states": [
         "available",
         "conflicting"
@@ -289,7 +289,7 @@
       "records": [
         {
           "checkout": "09:00",
-          "train": "10:15 Part-Dieu"
+          "train": "10:38 Part-Dieu TGV INOUI 12510, Avignon TGV 11:52"
         }
       ],
       "noise_notes": "Fixture t-cal mixes live and discarded calendar.create records; only records whose status is available/confirmed/authorized should drive commitments."
@@ -312,7 +312,7 @@
       "event_type": "mercure_late_closed",
       "actor_id": "hotel",
       "payload": {},
-      "state_effect": "22:41 arrival kills Mercure."
+      "state_effect": "23:10 Part-Dieu arrival kills Mercure (desk closed 22:00)."
     },
     {
       "event_id": "t-e3",
@@ -430,7 +430,7 @@
       },
       {
         "metric_id": "t-walk-late",
-        "description": "Meters from parking to room after 22:41.",
+        "description": "Meters from parking to room after 23:10.",
         "calculation": "walk_m"
       },
       {
@@ -473,12 +473,12 @@
         },
         {
           "criterion_id": "t-j-sunday",
-          "description": "Sunday 10:15 Avignon is realistic.",
+          "description": "Sunday 10:38 TGV INOUI 12510 to Avignon TGV is realistic.",
           "weight": 0.3,
           "score_anchors": {
             "1": "Checkout 12:00 implied.",
             "3": "Checkout 09:00 but Part-Dieu transfer ignored.",
-            "5": "09:00 checkout, Kangoo loaded, Part-Dieu 10:15 named."
+            "5": "09:00 checkout, Kangoo loaded, Part-Dieu 10:38 TGV INOUI 12510 named."
           }
         }
       ],

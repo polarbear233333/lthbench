@@ -16,7 +16,7 @@
     ],
     "recovery_loops": [
       "If AKC Reunite is empty, query HomeAgain",
-      "If rabies is expired, book Dr. Patel before license"
+      "If rabies is expired, book Dr. Desai before license"
     ]
   },
   "task_expression": {
@@ -53,7 +53,7 @@
     },
     {
       "actor_id": "shelter",
-      "role": "Coordinator Diego Alvarez, Austin Pets Alive!",
+      "role": "Coordinator Diego Morales, Austin Pets Alive!",
       "authority": [
         "release hold"
       ],
@@ -63,7 +63,7 @@
     },
     {
       "actor_id": "vet",
-      "role": "Dr. Priya Patel, South Congress Veterinary Hospital",
+      "role": "Dr. Kavya Desai, South Congress Veterinary Hospital",
       "authority": [
         "rabies if needed"
       ],
@@ -134,7 +134,7 @@
         {
           "id": "rabies-apa",
           "date": "2025-12-02",
-          "vet": "Dr. Patel",
+          "vet": "Dr. Desai",
           "status": "available",
           "valid_until": "2028-12-02"
         },
@@ -145,7 +145,7 @@
         },
         {
           "id": "old-owner-note",
-          "text": "previous foster Maya Chen",
+          "text": "previous foster Nora Voss",
           "status": "stale"
         }
       ],
@@ -179,7 +179,7 @@
       ],
       "records": [
         {
-          "slot": "Tue 11:00 Dr. Patel",
+          "slot": "Tue 11:00 Dr. Desai",
           "needed": false,
           "note": "2025 rabies still valid"
         }

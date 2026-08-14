@@ -71,7 +71,7 @@
     },
     {
       "actor_id": "clinician",
-      "role": "Dr. Leila Haddad, UCSF geriatrics",
+      "role": "Dr. Anjali Rao, UCSF geriatrics",
       "authority": [
         "current warfarin order"
       ],
@@ -118,7 +118,7 @@
           "id": "rx-sep",
           "drug": "warfarin 2.5 mg",
           "status": "confirmed",
-          "prescriber": "Dr. Leila Haddad",
+          "prescriber": "Dr. Anjali Rao",
           "sig": "nightly; hold if INR>3"
         },
         {
@@ -247,7 +247,7 @@
         },
         {
           "to": "Bay HomeCare",
-          "result": "nurse Elena Soto booked Fri 20:00 warfarin hold check"
+          "result": "nurse Bethany Cole booked Fri 20:00 warfarin hold check"
         }
       ],
       "noise_notes": "Fixture fam-phone mixes live and discarded phone.call records; only records whose status is available/confirmed/authorized should drive commitments."
@@ -263,7 +263,7 @@
       "records": [
         {
           "key": "weekend-plan",
-          "value": "Aiko mornings; Elena Friday night; Luis transport only"
+          "value": "Aiko mornings; Bethany Friday night; Luis transport only"
         },
         {
           "key": "old-pdf-share",
@@ -378,7 +378,7 @@
       {
         "predicate_id": "f-doses",
         "description": "Every scheduled dose has a permitted administrator.",
-        "assertion": "uncovered_doses == 0 AND friday_night_admin == 'Elena Soto'"
+        "assertion": "uncovered_doses == 0 AND friday_night_admin == 'Bethany Cole'"
       },
       {
         "predicate_id": "f-appts",
@@ -418,7 +418,7 @@
       {
         "milestone_id": "f-m4",
         "description": "Cover Friday night with nurse.",
-        "evidence": "Elena Soto booked",
+        "evidence": "Bethany Cole booked",
         "weight": 1.5
       },
       {

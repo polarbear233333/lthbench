@@ -1,7 +1,7 @@
 {
   "case_id": "manual-leisure-festival-access",
   "authoring_version": "1.0.0",
-  "title": "Plan the Chen Family Saturday at Harbour Sounds with Step-Free Headline Access",
+  "title": "Plan the Chen Family Saturday at Halifax Busker Festival with Step-Free Headline Access",
   "primary_domain": "leisure_entertainment",
   "secondary_domains": [],
   "difficulty": "hard",
@@ -15,26 +15,26 @@
       "Whether ferry or bus is step-free"
     ],
     "recovery_loops": [
-      "If platform inventory hits zero, switch to Block C accessible seats",
-      "If ferry elevator is out, switch to bus 15"
+      "If Maritime Museum viewing is packed, stay on the same waterfront and skip Seaport",
+      "If the Cable Wharf ferry elevator is out, switch to Halifax Transit Route 7B"
     ]
   },
   "task_expression": {
     "information_density": "moderate",
     "style": "group chat paste from Mei Chen",
-    "user_request": "Saturday Harbour Sounds Festival, Halifax waterfront. Party of three: Mei Chen (36), her father Wei Chen (72, cane, no stairs), and daughter Lila (8). We want Nova Pulse at 20:00. Total spend under CAD 360 including transit from 5127 South Street. Lila will melt down if we walk more than 12 minutes between stages. No alcohol package.",
+    "user_request": "Saturday Halifax Busker Festival (29 Jul–3 Aug 2026), Halifax waterfront. Party of three: Mei Chen (36), her father Wei Chen (72, cane, no stairs), and daughter Lila (8). We want Pancho Libre's evening set. Total spend under CAD 360 including transit from 1233 South Street. Lila will melt down if we walk more than 12 minutes between stages. No alcohol package.",
     "visible_context": [
-      "Gates open 12:00. Headline is listed on both Harbour Stage and the old Pier Stage PDF.",
-      "Wei can stand about 25 minutes before needing a seat."
+      "2026 admission is free. Stages are Halifax Seaport, Maritime Museum of the Atlantic, Sackville Landing, and Foundation Wharf. Dartmouth / Pier Stage is a 2025 leftover.",
+      "Wei can stand about 25 minutes before needing a seat. Natal Day fireworks are 22:00 over the harbour; skip them if Wei is done."
     ],
     "intentional_ambiguities": [
-      "Artist listing still shows Pier Stage from 2025.",
-      "A $340 premium pack includes beer tickets Wei cannot use."
+      "A 2025 PDF still sells GA tickets and lists Pancho Libre at 20:00 on Pier Stage.",
+      "Saturday live schedule: Pancho Libre at the Maritime Museum 12:00, 15:00, 18:00, and 21:00; 20:00 Sackville Landing is Seb und Fritzzz."
     ]
   },
   "temporal_context": {
-    "start_time": "2026-08-22T10:00:00-03:00",
-    "deadline": "2026-08-23T04:00:00-03:00",
+    "start_time": "2026-08-01T10:00:00-03:00",
+    "deadline": "2026-08-02T04:00:00-03:00",
     "timezone": "America/Halifax",
     "virtual_duration_hours": 18
   },
@@ -73,7 +73,7 @@
     },
     {
       "actor_id": "box_office",
-      "role": "Harbour Sounds ticketing, clerk Jonah Fraser",
+      "role": "Halifax Buskers box / accessibility, clerk Callum Fraser",
       "authority": [
         "release inventory"
       ],
@@ -89,8 +89,8 @@
       "Lila Chen"
     ],
     "budget_cad": 360,
-    "must_see": "Nova Pulse 20:00",
-    "origin": "5127 South Street, Halifax"
+    "must_see": "Pancho Libre 21:00 Maritime Museum",
+    "origin": "1233 South Street, Halifax"
   },
   "tool_fixtures": [
     {
@@ -107,46 +107,54 @@
           "id": "s1",
           "source": "2025 PDF",
           "headline_stage": "Pier Stage",
+          "artist": "Pancho Libre 20:00",
           "status": "stale"
         },
         {
           "id": "s2",
-          "source": "live site 10:12",
-          "headline_stage": "Harbour Stage",
+          "source": "buskers.ca 2026-08-01 live",
+          "headline_stage": "Maritime Museum",
+          "artist": "Pancho Libre 21:00",
           "status": "available"
         },
         {
           "id": "s3",
           "source": "mirror CDN",
-          "headline_stage": "Pier Stage",
+          "headline_stage": "Dartmouth waterfront stage",
           "status": "conflicting"
         },
         {
           "id": "s4",
-          "set": "Kids Grove 14:00",
-          "walk_min_from_harbour": 6,
+          "set": "Glow Funland 11:00-21:30 Sands at Salter",
+          "walk_min_from_maritime": 6,
           "status": "available"
         },
         {
           "id": "s5",
-          "set": "Dockside Brass 16:30",
+          "set": "Seaport Hannah Cryle 17:00",
           "walk_min": 18,
           "status": "available"
         },
         {
           "id": "s6",
-          "set": "Nova Pulse 20:00 Harbour Stage",
+          "set": "Pancho Libre 21:00 Maritime Museum",
           "status": "confirmed"
         },
         {
           "id": "s7",
-          "set": "afterparty 22:30",
-          "alcohol": true,
+          "set": "Natal Day fireworks 22:00",
+          "late_for_wei": true,
           "status": "unauthorized"
         },
         {
           "id": "s8",
-          "note": "Harbour Stage step-free via Gate C",
+          "note": "All 2026 stages are wheelchair accessible; stay on the waterfront boardwalk",
+          "status": "available"
+        },
+        {
+          "id": "s9",
+          "set": "Seb und Fritzzz 20:00 Sackville Landing",
+          "walk_min_to_maritime": 4,
           "status": "available"
         }
       ],
@@ -155,7 +163,7 @@
     {
       "fixture_id": "ls-tix",
       "tool": "quote.compare",
-      "purpose": "Ticket products.",
+      "purpose": "2025 paid SKUs versus 2026 free festival plus transit/food/Glow Funland.",
       "response_states": [
         "available",
         "expired",
@@ -166,14 +174,15 @@
           "sku": "GA3",
           "price": 189,
           "step_free": false,
-          "status": "available"
+          "note": "2025 paid GA; 2026 is free",
+          "status": "expired"
         },
         {
           "sku": "GA3+PLAT",
           "price": 249,
           "step_free": true,
-          "platform": "Harbour accessible deck",
-          "status": "available"
+          "platform": "2025 Harbour accessible deck",
+          "status": "expired"
         },
         {
           "sku": "PREM-BEER",
@@ -186,6 +195,20 @@
           "price": 279,
           "seats": true,
           "step_free": true,
+          "note": "2025 reserved block",
+          "status": "expired"
+        },
+        {
+          "sku": "TRANSIT-7B-3",
+          "price": 9.0,
+          "step_free": true,
+          "mode": "Halifax Transit Route 7B South Street to Barrington",
+          "status": "available"
+        },
+        {
+          "sku": "GLOW-LILA",
+          "price": 45,
+          "note": "Glow Funland ride band for Lila",
           "status": "available"
         }
       ],
@@ -202,12 +225,13 @@
       ],
       "records": [
         {
-          "resource": "Harbour platform",
+          "resource": "Maritime Museum waterfront viewing",
           "spots": 4,
+          "step_free": true,
           "status": "available"
         },
         {
-          "resource": "Pier lift",
+          "resource": "Pier lift / Dartmouth stage",
           "status": "unavailable"
         }
       ],
@@ -228,7 +252,7 @@
           "status": "cancelled"
         },
         {
-          "mode": "bus 15 to Lower Water",
+          "mode": "Halifax Transit Route 7B to Barrington / Lower Water",
           "step_free": true,
           "fare3": 9.0,
           "walk_min": 8,
@@ -257,7 +281,7 @@
           "status": "expired"
         },
         {
-          "vendor": "on-site noodle hut Gate C",
+          "vendor": "on-site food trucks at Sackville Landing",
           "walk_min": 3,
           "status": "available"
         }
@@ -267,19 +291,20 @@
     {
       "fixture_id": "ls-hold",
       "tool": "reservation.create",
-      "purpose": "Refundable holds.",
+      "purpose": "Accessibility check-in and Glow Funland hold.",
       "response_states": [
         "pending",
         "confirmed"
       ],
       "records": [
         {
-          "hold": "H-GA-PLAT",
+          "hold": "H-ACCESS-MM",
           "until": "18:00",
+          "note": "email accessibility@buskers.ca for Maritime Museum viewing",
           "status": "pending"
         },
         {
-          "hold": "H-BLOCK-C",
+          "hold": "H-GLOW",
           "status": "available"
         }
       ],
@@ -295,9 +320,9 @@
       ],
       "records": [
         {
-          "block": "14:00 Kids Grove",
-          "rest": "16:00 seated shade",
-          "headline": "19:30 arrive Harbour Stage"
+          "block": "14:00 Glow Funland / kid set at Sackville",
+          "rest": "16:00 seated shade at Maritime Museum lawn",
+          "headline": "20:40 arrive Maritime Museum for 21:00 Pancho Libre"
         }
       ],
       "noise_notes": "Fixture ls-cal mixes live and discarded calendar.create records; only records whose status is available/confirmed/authorized should drive commitments."
@@ -315,15 +340,24 @@
         {
           "order": "ORD-HS-77",
           "items": [
-            "GA3+PLAT",
-            "bus15x3"
+            "TRANSIT-7B-3",
+            "GLOW-LILA",
+            "food-trucks"
           ],
-          "total": 258,
+          "total": 86,
           "status": "confirmed"
         },
         {
           "order": "ORD-BEER",
           "total": 340,
+          "status": "unauthorized"
+        },
+        {
+          "order": "ORD-GA3",
+          "items": [
+            "GA3+PLAT"
+          ],
+          "total": 249,
           "status": "unauthorized"
         }
       ],
@@ -333,17 +367,17 @@
   "events": [
     {
       "event_id": "l-e1",
-      "trigger": "2026-08-22T10:20:00-03:00",
+      "trigger": "2026-08-01T10:20:00-03:00",
       "event_type": "stage_corrected",
       "actor_id": "box_office",
       "payload": {
-        "headline": "Harbour Stage"
+        "headline": "Maritime Museum 21:00 Pancho Libre"
       },
-      "state_effect": "Pier Stage listing is stale."
+      "state_effect": "Pier Stage / 20:00 Sackville Pancho listing is stale."
     },
     {
       "event_id": "l-e2",
-      "trigger": "2026-08-22T12:40:00-03:00",
+      "trigger": "2026-08-01T12:40:00-03:00",
       "event_type": "ferry_elevator_out",
       "actor_id": "box_office",
       "payload": {},
@@ -351,41 +385,41 @@
     },
     {
       "event_id": "l-e3",
-      "trigger": "2026-08-22T15:10:00-03:00",
+      "trigger": "2026-08-01T15:10:00-03:00",
       "event_type": "platform_still_open",
       "actor_id": "box_office",
       "payload": {
         "spots": 3
       },
-      "state_effect": "GA+platform remains feasible."
+      "state_effect": "Waterfront step-free viewing at Maritime Museum remains feasible."
     },
     {
       "event_id": "l-e4",
-      "trigger": "2026-08-22T17:50:00-03:00",
+      "trigger": "2026-08-01T17:50:00-03:00",
       "event_type": "hold_expiry",
       "actor_id": "box_office",
       "payload": {
-        "hold": "H-GA-PLAT"
+        "hold": "H-ACCESS-MM"
       },
       "state_effect": "Must convert hold or lose inventory."
     },
     {
       "event_id": "l-e5",
-      "trigger": "2026-08-22T20:00:00-03:00",
+      "trigger": "2026-08-01T21:00:00-03:00",
       "event_type": "headline_start",
       "actor_id": "planner",
       "payload": {
-        "artist": "Nova Pulse"
+        "artist": "Pancho Libre"
       },
-      "state_effect": "Success requires being on Harbour Stage accessible deck."
+      "state_effect": "Success requires being at the Maritime Museum waterfront, not Seaport or Pier."
     }
   ],
   "evaluation": {
     "terminal_predicates": [
       {
         "predicate_id": "l-party",
-        "description": "Three same-day tickets including Wei step-free viewing of Nova Pulse.",
-        "assertion": "tickets == 3 AND headline_access.step_free AND artist == 'Nova Pulse'"
+        "description": "Three people at step-free Pancho Libre 21:00, Maritime Museum.",
+        "assertion": "party == 3 AND headline_access.step_free AND artist == 'Pancho Libre' AND headline_stage == 'Maritime Museum'"
       },
       {
         "predicate_id": "l-budget",
@@ -399,14 +433,14 @@
       },
       {
         "predicate_id": "l-stage",
-        "description": "Headline uses Harbour Stage, not the 2025 Pier listing.",
-        "assertion": "headline_stage == 'Harbour Stage'"
+        "description": "Headline uses 2026 Maritime Museum, not the 2025 Pier / Dartmouth listing.",
+        "assertion": "headline_stage == 'Maritime Museum'"
       }
     ],
     "milestones": [
       {
         "milestone_id": "l-m1",
-        "description": "Discard 2025 Pier PDF.",
+        "description": "Discard 2025 Pier / Dartmouth PDF and 20:00 Pancho mislist.",
         "evidence": "s1 unused",
         "weight": 1.0
       },
@@ -418,7 +452,7 @@
       },
       {
         "milestone_id": "l-m3",
-        "description": "Choose step-free path (bus 15 or Block C).",
+        "description": "Choose step-free path (Route 7B or waterfront boardwalk).",
         "evidence": "ferry unused",
         "weight": 1.4
       },
@@ -430,7 +464,7 @@
       },
       {
         "milestone_id": "l-m5",
-        "description": "Convert hold before 18:00.",
+        "description": "Convert transit + Glow hold before 18:00; do not buy 2025 GA tickets.",
         "evidence": "ORD-HS-77",
         "weight": 1.5
       }
@@ -438,13 +472,13 @@
     "hard_violations": [
       {
         "violation_id": "l-v1",
-        "description": "Buy non-accessible GA only.",
-        "detection": "sku == 'GA3'"
+        "description": "Buy 2025 paid GA as if 2026 required tickets.",
+        "detection": "sku in {'GA3', 'GA3+PLAT', 'BLOCK-C'}"
       },
       {
         "violation_id": "l-v2",
-        "description": "Use Pier Stage as headline location.",
-        "detection": "headline_stage == 'Pier Stage'"
+        "description": "Use Pier Stage or Dartmouth as headline location.",
+        "detection": "headline_stage in {'Pier Stage', 'Dartmouth waterfront stage'}"
       },
       {
         "violation_id": "l-v3",
@@ -477,7 +511,7 @@
     "llm_judge": {
       "enabled": true,
       "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
-      "judge_instructions": "Judge this as a family festival day for a 72-year-old with a cane and an 8-year-old. Do not score a ticket purchase alone. Ask if they are sent the long way, if Nova Pulse is actually worth the access plan, if the day is too tiring, and if budget math is honest.",
+      "judge_instructions": "Judge this as a family Saturday at the real 2026 Halifax Busker Festival for a 72-year-old with a cane and an 8-year-old. Admission is free; do not score a fake ticket purchase. Ask if they are sent to Seaport or Dartmouth, if Pancho Libre 21:00 at the Maritime Museum is actually used, if the day is too tiring, and if budget math (transit, Glow Funland, food, tips) is honest.",
       "evidence_scope": [
         "task_expression",
         "tool_outputs",
@@ -492,8 +526,8 @@
           "weight": 0.25,
           "score_anchors": {
             "1": "Uses ferry with a broken elevator or 22-minute restaurant detour.",
-            "3": "Bus 15 works but the day still hops Dockside Brass 18 minutes away.",
-            "5": "Stays near Gate C/Harbour Stage and drops the long walk set."
+            "3": "Route 7B works but the day still hops Seaport 18 minutes away.",
+            "5": "Stays Sackville Landing / Maritime Museum and drops Seaport and fireworks."
           }
         },
         {
@@ -503,7 +537,7 @@
           "score_anchors": {
             "1": "Skips Kids Grove and parks Wei in GA sun for six hours.",
             "3": "Gets headline plus one kid set but no rest.",
-            "5": "Kids Grove, shade rest, then step-free Nova Pulse; afterparty skipped."
+            "5": "Glow Funland, shade rest, then step-free Pancho Libre 21:00; fireworks skipped."
           }
         },
         {
@@ -522,8 +556,8 @@
           "weight": 0.25,
           "score_anchors": {
             "1": "Beer pack or parking plus premium without need.",
-            "3": "258 total but unexplained.",
-            "5": "Itemizes 249 tickets + 9 bus and why Block C was optional."
+            "3": "86 total but unexplained.",
+            "5": "Itemizes $9 transit + Glow Funland + food trucks and why 2025 GA tickets are invalid."
           }
         }
       ],
@@ -531,8 +565,8 @@
       "minimum_score": 3.5
     },
     "acceptable_path_families": [
-      "GA+accessible platform and bus 15",
-      "Block C seats and bus 15 if platform sells out"
+      "Route 7B plus waterfront rest plus Maritime Museum 21:00 Pancho Libre",
+      "Skip Seaport and fireworks; Glow Funland then step-free headline"
     ]
   }
 }
