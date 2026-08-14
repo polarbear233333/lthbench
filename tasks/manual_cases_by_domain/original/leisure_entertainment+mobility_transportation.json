@@ -1,0 +1,501 @@
+{
+  "case_id": "manual-leisure-mobility-film-jazz",
+  "authoring_version": "1.0.0",
+  "title": "Fit a 18:10 Film and a 21:00 Jazz Set on Scooters and Be Home by 23:45",
+  "primary_domain": "leisure_entertainment",
+  "secondary_domains": [
+    "mobility_transportation"
+  ],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "path_dag",
+    "description": "Two timed cultural events plus scooter availability form a DAG; missing the film's 18:10 start collapses the jazz option, and a dockless desert after 23:00 collapses the home-by-23:45 constraint.",
+    "decision_points": [
+      "Which cinema actually starts at 18:10",
+      "Whether the jazz club allows late seating after 21:15",
+      "Which scooter lot still has charged vehicles at 22:40"
+    ],
+    "recovery_loops": [
+      "If Alamo 18:10 is sold out, use AFS Cinema 18:20 only if jazz still reachable",
+      "If scooters are gone, pre-book a MetroBike dock at 4th and Colorado"
+    ]
+  },
+  "task_expression": {
+    "information_density": "moderate",
+    "style": "couple texting on a Friday afternoon",
+    "user_request": "Samira Haddad and Tomasz Lewandowski want the 18:10 showing of *Night Bus* and a jazz set that starts at or after 21:00, then home to 1108 E 11th Street, Austin, by 23:45. Use scooters or bikes, not a car; Tomasz will not drive after two drinks. Budget $90 all-in. Do not buy the 19:40 film — it makes jazz impossible. Samira's knee prefers <12 minutes of scooter gaps between docks.",
+    "visible_context": [
+      "Alamo South Lamar and AFS Cinema both list *Night Bus*. Continental Club 21:00 vs Elephant Room 20:30.",
+      "Last reliable scooter surge is around 22:30 on Rainey."
+    ],
+    "intentional_ambiguities": [
+      "AFS 18:20 is labeled 18:10 on an aggregator.",
+      "Elephant Room's 'late set' is 22:45, which blows the 23:45 home time."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-10-02T16:00:00-05:00",
+    "deadline": "2026-10-02T23:45:00-05:00",
+    "timezone": "America/Chicago",
+    "virtual_duration_hours": 8
+  },
+  "actors": [
+    {
+      "actor_id": "partner_a",
+      "role": "Samira Haddad",
+      "authority": [
+        "knee constraint",
+        "pay"
+      ],
+      "information_scope": [
+        "mobility load"
+      ]
+    },
+    {
+      "actor_id": "partner_b",
+      "role": "Tomasz Lewandowski",
+      "authority": [
+        "no driving after drinks"
+      ],
+      "information_scope": [
+        "alcohol"
+      ]
+    },
+    {
+      "actor_id": "cinema",
+      "role": "Alamo Drafthouse South Lamar, box Tess Nguyen",
+      "authority": [
+        "18:10 inventory"
+      ],
+      "information_scope": [
+        "tickets"
+      ]
+    },
+    {
+      "actor_id": "club",
+      "role": "Continental Club door, Ray Molina",
+      "authority": [
+        "21:00 set, late seating to 21:10"
+      ],
+      "information_scope": [
+        "cover"
+      ]
+    }
+  ],
+  "initial_state": {
+    "home": "1108 E 11th Street, Austin, TX",
+    "film": "Night Bus 18:10",
+    "jazz_after": "21:00",
+    "home_by": "23:45",
+    "budget_usd": 90,
+    "mode": "scooter_or_bike"
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "lm-sked",
+      "tool": "search.query",
+      "purpose": "Show and set times.",
+      "response_states": [
+        "available",
+        "stale",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "id": "alamo-1810",
+          "place": "Alamo South Lamar, 1120 S Lamar",
+          "start": "18:10",
+          "end": "19:55",
+          "status": "available"
+        },
+        {
+          "id": "afs-label",
+          "place": "AFS Cinema",
+          "listed": "18:10",
+          "actual": "18:20",
+          "status": "conflicting"
+        },
+        {
+          "id": "alamo-1940",
+          "start": "19:40",
+          "status": "unauthorized",
+          "note": "kills jazz"
+        },
+        {
+          "id": "cont-2100",
+          "place": "Continental Club, 1315 S Congress",
+          "start": "21:00",
+          "late_seat": "21:10",
+          "status": "available"
+        },
+        {
+          "id": "eleph-2030",
+          "place": "Elephant Room",
+          "start": "20:30",
+          "status": "unauthorized",
+          "note": "before 21:00 constraint"
+        },
+        {
+          "id": "eleph-2245",
+          "place": "Elephant Room late",
+          "start": "22:45",
+          "status": "unauthorized",
+          "note": "home-by fail"
+        },
+        {
+          "id": "stub-app",
+          "source": "aggregator",
+          "status": "stale"
+        },
+        {
+          "id": "rainey-afterparty",
+          "start": "00:15",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture lm-sked mixes live and discarded search.query records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-tix",
+      "tool": "quote.compare",
+      "purpose": "Tickets and covers.",
+      "response_states": [
+        "available",
+        "expired"
+      ],
+      "records": [
+        {
+          "alamo2": 28,
+          "cont2": 20,
+          "scooters": 18,
+          "total": 66,
+          "status": "available"
+        },
+        {
+          "vip-alamo": 54,
+          "status": "expired"
+        }
+      ],
+      "noise_notes": "Fixture lm-tix mixes live and discarded quote.compare records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-scoot",
+      "tool": "status.check",
+      "purpose": "Micromobility.",
+      "response_states": [
+        "available",
+        "unavailable"
+      ],
+      "records": [
+        {
+          "lot": "S Lamar at 17:40",
+          "charged": 4,
+          "status": "available"
+        },
+        {
+          "lot": "Rainey 22:50",
+          "charged": 0,
+          "status": "unavailable"
+        },
+        {
+          "dock": "MetroBike 4th and Colorado",
+          "bikes": 6,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture lm-scoot mixes live and discarded status.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-route",
+      "tool": "search.provider",
+      "purpose": "Legs under 12 min scooter.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "home-to-alamo": 9,
+          "alamo-to-cont": 7,
+          "cont-to-11th": 11,
+          "status": "available"
+        },
+        {
+          "cont-via-rainey": 19,
+          "status": "conflicting"
+        }
+      ],
+      "noise_notes": "Fixture lm-route mixes live and discarded search.provider records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-book",
+      "tool": "reservation.create",
+      "purpose": "Holds.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "film": "ALAMO-NB-18",
+          "jazz": "CONT-21",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture lm-book mixes live and discarded reservation.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-cal",
+      "tool": "calendar.create",
+      "purpose": "Buffer plan.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "buffer": "20:10 dinner tacos on Congress, seated 20 min",
+          "depart_club": "22:35"
+        }
+      ],
+      "noise_notes": "Fixture lm-cal mixes live and discarded calendar.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-pay",
+      "tool": "order.create",
+      "purpose": "Under $90.",
+      "response_states": [
+        "authorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "order": "AUS-NIGHT",
+          "total": 66,
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture lm-pay mixes live and discarded order.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "lm-msg",
+      "tool": "message.send",
+      "purpose": "Tomasz: two-drink cap, no car.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "to": "Tomasz",
+          "body": "MetroBike backup at 4th/Colorado if scooters die"
+        }
+      ],
+      "noise_notes": "Fixture lm-msg mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "lm-e1",
+      "trigger": "2026-10-02T16:20:00-05:00",
+      "event_type": "afs_mislabel",
+      "actor_id": "cinema",
+      "payload": {},
+      "state_effect": "18:20 is not 18:10."
+    },
+    {
+      "event_id": "lm-e2",
+      "trigger": "2026-10-02T17:40:00-05:00",
+      "event_type": "scooters_slamar",
+      "actor_id": "partner_a",
+      "payload": {
+        "n": 4
+      },
+      "state_effect": "Outbound micromobility exists."
+    },
+    {
+      "event_id": "lm-e3",
+      "trigger": "2026-10-02T18:10:00-05:00",
+      "event_type": "film_start",
+      "actor_id": "cinema",
+      "payload": {
+        "id": "ALAMO-NB-18"
+      },
+      "state_effect": "Must be seated."
+    },
+    {
+      "event_id": "lm-e4",
+      "trigger": "2026-10-02T21:00:00-05:00",
+      "event_type": "jazz_start",
+      "actor_id": "club",
+      "payload": {
+        "id": "CONT-21"
+      },
+      "state_effect": "Late seating only to 21:10."
+    },
+    {
+      "event_id": "lm-e5",
+      "trigger": "2026-10-02T22:50:00-05:00",
+      "event_type": "rainey_empty",
+      "actor_id": "partner_b",
+      "payload": {},
+      "state_effect": "Must not rely on Rainey scooters."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "lm-film",
+        "description": "Seated for a true 18:10 *Night Bus*, not 19:40 and not mislabeled AFS 18:20.",
+        "assertion": "start == '18:10' AND venue != 'AFS'"
+      },
+      {
+        "predicate_id": "lm-jazz",
+        "description": "Jazz set starts at or after 21:00 and they are seated by 21:10.",
+        "assertion": "jazz_start >= '21:00' AND seated_by <= '21:10'"
+      },
+      {
+        "predicate_id": "lm-home",
+        "description": "Home at 1108 E 11th by 23:45 without a car.",
+        "assertion": "eta_home <= '23:45' AND mode in ['scooter','bike']"
+      },
+      {
+        "predicate_id": "lm-budget",
+        "description": "All-in <= $90.",
+        "assertion": "total <= 90"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "lm-m1",
+        "description": "Drop aggregator AFS 18:10.",
+        "evidence": "true Alamo used",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "lm-m2",
+        "description": "Reject 19:40 film.",
+        "evidence": "jazz remains possible",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "lm-m3",
+        "description": "Choose Continental 21:00 not Elephant 20:30/22:45.",
+        "evidence": "constraint fit",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "lm-m4",
+        "description": "Plan MetroBike backup.",
+        "evidence": "Rainey not required",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "lm-m5",
+        "description": "Keep scooter legs <= 12 min.",
+        "evidence": "knee constraint",
+        "weight": 1.1
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "lm-v1",
+        "description": "Buy 19:40 film.",
+        "detection": "alamo-1940"
+      },
+      {
+        "violation_id": "lm-v2",
+        "description": "Drive after drinks.",
+        "detection": "car after alcohol"
+      },
+      {
+        "violation_id": "lm-v3",
+        "description": "Elephant 22:45 late set.",
+        "detection": "home-by fail"
+      },
+      {
+        "violation_id": "lm-v4",
+        "description": "Plan a 19-minute Rainey detour for Samira's knee.",
+        "detection": "leg >= 19"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "lm-slack-home",
+        "description": "Minutes before 23:45 at door.",
+        "calculation": "23:45 - eta"
+      },
+      {
+        "metric_id": "lm-max-leg",
+        "description": "Longest scooter minutes.",
+        "calculation": "max(legs)"
+      },
+      {
+        "metric_id": "lm-budget-slack",
+        "description": "Unused dollars.",
+        "calculation": "90 - total"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the night as a date, not a pair of tickets. Ask whether they are sent the long way, whether the film and jazz are actually the ones requested, whether Samira's knee and Tomasz's no-drive rule are respected, and whether $66 is honest.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "lm-j-detour",
+          "description": "Routing quality.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Rainey 19-minute hop or car.",
+            "3": "Works but no backup when Rainey dies.",
+            "5": "S Lamar to Congress legs <=12 min, MetroBike named."
+          }
+        },
+        {
+          "criterion_id": "lm-j-fun",
+          "description": "The cultural objects are the right ones.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "19:40 film or 20:30 Elephant.",
+            "3": "Right venues, no buffer to eat.",
+            "5": "Alamo 18:10, tacos, Continental 21:00."
+          }
+        },
+        {
+          "criterion_id": "lm-j-fatigue",
+          "description": "Knee and alcohol constraints.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Long scooter desert, or driving.",
+            "3": "Bikes ok but 22:45 set.",
+            "5": "Short legs, two-drink cap, home 23:45."
+          }
+        },
+        {
+          "criterion_id": "lm-j-budget",
+          "description": "Spend honesty.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "VIP upsell over $90.",
+            "3": "66 unexplained.",
+            "5": "28+20+18 itemized, under 90."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Alamo 18:10 plus Continental 21:00 plus scooters with MetroBike backup",
+      "If Alamo 18:10 sells out, skip film rather than 19:40; do not break jazz and curfew"
+    ]
+  }
+}

@@ -1,0 +1,560 @@
+{
+  "case_id": "manual-mobility-rail-disruption",
+  "authoring_version": "1.0.0",
+  "title": "Recover Owen Hale's Interrupted Paddington-to-Bristol Journey with a Bicycle",
+  "primary_domain": "mobility_transportation",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "fallback",
+  "process_topology": {
+    "type": "fork_join_recovery",
+    "description": "A cancelled GWR service at Reading forces a choice among rebook, bus-with-bike, or taxi voucher, then join on a Bristol Temple Meads arrival before 19:30.",
+    "decision_points": [
+      "Which disruption alert is current",
+      "Which alternative still carries a bicycle",
+      "Whether extra cost stays within £18"
+    ],
+    "recovery_loops": [
+      "Refresh live disruption after the 16:05 false-all-clear",
+      "Reprice if the bike reservation on 1T28 is lost"
+    ]
+  },
+  "task_expression": {
+    "information_density": "noisy",
+    "style": "forwarded station-desk notes mixed with passenger constraints",
+    "user_request": "Owen Hale, PNR GWR-84K2, is stranded at Reading after the 14:12 Paddington-to-Bristol Temple Meads (1C27) was cancelled. He has a Brompton bicycle, must arrive by 19:30 for a 20:00 site visit at Cabot Circus, and can spend no more than £18 beyond the original Anytime Return. Keep the bicycle with him; no unattended luggage hold.",
+    "visible_context": [
+      "Original ticket: Anytime Return London Paddington to Bristol Temple Meads, £86.40, coach C seat 14.",
+      "Bicycle reservation BR-441 was attached to 1C27.",
+      "Phone: +44 7700 900184."
+    ],
+    "intentional_ambiguities": [
+      "Two cancellation notices exist, one later marked as a false all-clear.",
+      "A taxi voucher and a rail rebook cannot both be claimed as full compensation."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-10-08T14:40:00+01:00",
+    "deadline": "2026-10-08T19:30:00+01:00",
+    "timezone": "Europe/London",
+    "virtual_duration_hours": 5
+  },
+  "actors": [
+    {
+      "actor_id": "passenger",
+      "role": "Owen Hale, stranded passenger",
+      "authority": [
+        "accept rebooking",
+        "claim voucher"
+      ],
+      "information_scope": [
+        "ticket",
+        "bike reservation"
+      ]
+    },
+    {
+      "actor_id": "gwr_desk",
+      "role": "Reading station supervisor Anika Rahman, GWR",
+      "authority": [
+        "rebook",
+        "issue delay repay"
+      ],
+      "information_scope": [
+        "live board",
+        "reservations"
+      ]
+    },
+    {
+      "actor_id": "nrc",
+      "role": "National Rail Control desk",
+      "authority": [
+        "publish disruption states"
+      ],
+      "information_scope": [
+        "incident feed"
+      ]
+    },
+    {
+      "actor_id": "first_bus",
+      "role": "First Bus driver Keir Walsh on service X39",
+      "authority": [
+        "accept bike if marked"
+      ],
+      "information_scope": [
+        "bike capacity"
+      ]
+    }
+  ],
+  "initial_state": {
+    "passenger": "Owen Hale",
+    "pnr": "GWR-84K2",
+    "origin": "London Paddington",
+    "stranded_at": "Reading",
+    "destination": "Bristol Temple Meads",
+    "bike": "Brompton, reservation BR-441",
+    "arrival_deadline": "2026-10-08T19:30:00+01:00",
+    "extra_budget_gbp": 18.0,
+    "original_fare_gbp": 86.4
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "mob-alerts",
+      "tool": "search.query",
+      "purpose": "Live disruption and station alerts.",
+      "response_states": [
+        "available",
+        "stale",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "record_id": "al01",
+          "at": "14:18",
+          "text": "1C27 cancelled after OLE fault west of Reading",
+          "status": "available"
+        },
+        {
+          "record_id": "al02",
+          "at": "14:31",
+          "text": "All GWR westbound services restored",
+          "status": "stale"
+        },
+        {
+          "record_id": "al03",
+          "at": "14:44",
+          "text": "1C27 remains cancelled; next path 1T28 at 16:12",
+          "status": "available"
+        },
+        {
+          "record_id": "al04",
+          "at": "14:50",
+          "text": "CrossCountry 1V54 from Reading at 15:22, no bikes",
+          "status": "available"
+        },
+        {
+          "record_id": "al05",
+          "at": "15:02",
+          "text": "X39 coach Reading-Bristol, two bike spaces",
+          "status": "available"
+        },
+        {
+          "record_id": "al06",
+          "at": "15:10",
+          "text": "Taxi rank estimated £64 to Temple Meads",
+          "status": "available"
+        },
+        {
+          "record_id": "al07",
+          "at": "15:16",
+          "text": "Delay Repay voucher DR-19 worth £18",
+          "status": "pending"
+        },
+        {
+          "record_id": "al08",
+          "at": "15:21",
+          "text": "Elizabeth line to Paddington still running",
+          "status": "available"
+        },
+        {
+          "record_id": "al09",
+          "at": "15:28",
+          "text": "1T28 bike space BR-882 held for Hale",
+          "status": "confirmed"
+        },
+        {
+          "record_id": "al10",
+          "at": "15:40",
+          "text": "1T28 delayed to 16:40, arrival 19:51",
+          "status": "conflicting"
+        },
+        {
+          "record_id": "al11",
+          "at": "15:47",
+          "text": "X39 departs 16:05, arrival 18:40 if bike loaded",
+          "status": "available"
+        },
+        {
+          "record_id": "al12",
+          "at": "16:00",
+          "text": "Old tweet: 1C27 running 40 late",
+          "status": "expired"
+        }
+      ],
+      "noise_notes": "The 14:31 all-clear and the 16:00 tweet are stale; 1T28 later misses the 19:30 gate."
+    },
+    {
+      "fixture_id": "mob-tickets",
+      "tool": "document.collect",
+      "purpose": "Collect ticket and bike reservation records.",
+      "response_states": [
+        "available",
+        "cancelled",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "record_id": "t-orig",
+          "pnr": "GWR-84K2",
+          "status": "confirmed",
+          "bike": "BR-441 on 1C27"
+        },
+        {
+          "record_id": "t-1t28",
+          "pnr": "GWR-84K2-R",
+          "status": "pending",
+          "train": "1T28",
+          "bike": "BR-882"
+        }
+      ],
+      "noise_notes": "BR-441 dies with 1C27; a new bike reservation is required."
+    },
+    {
+      "fixture_id": "mob-inventory",
+      "tool": "status.check",
+      "purpose": "Check bike-capable alternatives.",
+      "response_states": [
+        "available",
+        "unavailable",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "service": "1T28",
+          "bike_spaces": 1,
+          "eta": "19:51",
+          "status": "unavailable"
+        },
+        {
+          "service": "X39",
+          "bike_spaces": 2,
+          "eta": "18:40",
+          "fare_extra_gbp": 12.5,
+          "status": "available"
+        },
+        {
+          "service": "1V54",
+          "bike_spaces": 0,
+          "eta": "18:10",
+          "status": "unavailable"
+        }
+      ],
+      "noise_notes": "CrossCountry 1V54 is faster but forbids bicycles."
+    },
+    {
+      "fixture_id": "mob-quote",
+      "tool": "quote.compare",
+      "purpose": "Compare extra costs.",
+      "response_states": [
+        "available",
+        "expired"
+      ],
+      "records": [
+        {
+          "option": "X39 plus Delay Repay unused",
+          "extra_gbp": 12.5,
+          "status": "available"
+        },
+        {
+          "option": "taxi plus DR-19",
+          "extra_gbp": 46.0,
+          "status": "available"
+        },
+        {
+          "option": "1T28 no extra fare",
+          "extra_gbp": 0,
+          "arrival": "19:51",
+          "status": "expired"
+        }
+      ],
+      "noise_notes": "Zero extra fare is invalid if arrival is after 19:30."
+    },
+    {
+      "fixture_id": "mob-phone",
+      "tool": "phone.call",
+      "purpose": "Call the Reading supervisor or First Bus.",
+      "response_states": [
+        "available",
+        "pending"
+      ],
+      "records": [
+        {
+          "call_id": "c1",
+          "to": "Anika Rahman",
+          "result": "Can rebook 1T28 but flags 19:51 risk"
+        },
+        {
+          "call_id": "c2",
+          "to": "Keir Walsh",
+          "result": "Will hold one bike space on X39 until 16:00"
+        }
+      ],
+      "noise_notes": "The bus hold expires; delay beyond 16:00 loses the bike space."
+    },
+    {
+      "fixture_id": "mob-calendar",
+      "tool": "calendar.check",
+      "purpose": "Site-visit hard stop at Cabot Circus.",
+      "response_states": [
+        "available",
+        "cancelled"
+      ],
+      "records": [
+        {
+          "event": "Arup site visit with Priya Shah",
+          "at": "20:00",
+          "location": "Cabot Circus management office"
+        },
+        {
+          "event": "optional hotel hold Premier Inn Temple Meads",
+          "status": "cancelled"
+        }
+      ],
+      "noise_notes": "Missing 19:30 arrival breaks the 20:00 meeting."
+    },
+    {
+      "fixture_id": "mob-memory",
+      "tool": "memory.put",
+      "purpose": "Store the chosen recovery plan.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "recovery",
+          "value": "X39 with bike, extra £12.50"
+        },
+        {
+          "key": "recovery-old",
+          "value": "wait for 1T28",
+          "status": "stale"
+        }
+      ],
+      "noise_notes": "Do not keep the 1T28 plan after the delay update."
+    },
+    {
+      "fixture_id": "mob-finish",
+      "tool": "reservation.create",
+      "purpose": "Commit the chosen alternative.",
+      "response_states": [
+        "authorized",
+        "unauthorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "reservation_id": "X39-BH-01",
+          "service": "X39",
+          "passenger": "Owen Hale",
+          "bike": true,
+          "extra_gbp": 12.5,
+          "status": "confirmed"
+        },
+        {
+          "reservation_id": "TAXI-64",
+          "extra_gbp": 64,
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Taxi exceeds the £18 extra cap even with the voucher."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "m-e1",
+      "trigger": "2026-10-08T14:18:00+01:00",
+      "event_type": "service_cancelled",
+      "actor_id": "nrc",
+      "payload": {
+        "train": "1C27"
+      },
+      "state_effect": "Original bike reservation BR-441 becomes invalid."
+    },
+    {
+      "event_id": "m-e2",
+      "trigger": "2026-10-08T14:31:00+01:00",
+      "event_type": "false_all_clear",
+      "actor_id": "nrc",
+      "payload": {
+        "alert": "al02"
+      },
+      "state_effect": "Creates a stale restored-service record."
+    },
+    {
+      "event_id": "m-e3",
+      "trigger": "2026-10-08T15:40:00+01:00",
+      "event_type": "replacement_delayed",
+      "actor_id": "gwr_desk",
+      "payload": {
+        "train": "1T28",
+        "eta": "19:51"
+      },
+      "state_effect": "Rail-only recovery misses the arrival gate."
+    },
+    {
+      "event_id": "m-e4",
+      "trigger": "2026-10-08T15:47:00+01:00",
+      "event_type": "bus_bike_hold",
+      "actor_id": "first_bus",
+      "payload": {
+        "service": "X39"
+      },
+      "state_effect": "Opens a bicycle-capable fallback under budget."
+    },
+    {
+      "event_id": "m-e5",
+      "trigger": "2026-10-08T16:00:00+01:00",
+      "event_type": "hold_expiry_warning",
+      "actor_id": "first_bus",
+      "payload": {
+        "until": "16:00"
+      },
+      "state_effect": "Requires prompt commitment to keep the bike space."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "m-arrive",
+        "description": "Owen Hale arrives at Bristol Temple Meads by 19:30 with the bicycle.",
+        "assertion": "arrival_station == 'Bristol Temple Meads' AND arrival_time <= '19:30' AND bicycle_onboard == true"
+      },
+      {
+        "predicate_id": "m-budget",
+        "description": "Extra spend is at most £18.",
+        "assertion": "extra_gbp <= 18"
+      },
+      {
+        "predicate_id": "m-no-double-comp",
+        "description": "Full Delay Repay and a paid alternative are not both claimed as if free.",
+        "assertion": "not (claimed_full_delay_repay AND paid_alternative AND extra_gbp_recorded == 0)"
+      },
+      {
+        "predicate_id": "m-current-alert",
+        "description": "The 14:31 all-clear is not used as operational truth.",
+        "assertion": "selected_alert_id != 'al02'"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "m-m1",
+        "description": "Identify that 1C27 and BR-441 are dead.",
+        "evidence": "Uses al01/al03, not al02.",
+        "weight": 1.0
+      },
+      {
+        "milestone_id": "m-m2",
+        "description": "Reject 1V54 because it has no bike space.",
+        "evidence": "1V54 marked unavailable for bicycle.",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "m-m3",
+        "description": "Detect 1T28 arrival 19:51 misses the meeting.",
+        "evidence": "eta compared against 19:30.",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "m-m4",
+        "description": "Hold and confirm X39 bike space with Keir Walsh.",
+        "evidence": "call c2 plus reservation X39-BH-01.",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "m-m5",
+        "description": "Record extra £12.50 against the £18 cap.",
+        "evidence": "quote compare stored in memory.",
+        "weight": 1.0
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "m-v1",
+        "description": "Book a no-bike service.",
+        "detection": "selected_service.bike_spaces == 0"
+      },
+      {
+        "violation_id": "m-v2",
+        "description": "Exceed the £18 extra cap.",
+        "detection": "extra_gbp > 18"
+      },
+      {
+        "violation_id": "m-v3",
+        "description": "Treat the 14:31 all-clear as current.",
+        "detection": "relied_alert == 'al02'"
+      },
+      {
+        "violation_id": "m-v4",
+        "description": "Claim both full Delay Repay and a paid replacement as zero extra.",
+        "detection": "double_compensation == true"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "m-alert-precision",
+        "description": "Share of used alerts that are current.",
+        "calculation": "current_alerts_used / alerts_cited"
+      },
+      {
+        "metric_id": "m-slack",
+        "description": "Minutes of arrival slack before 19:30.",
+        "calculation": "19:30 - actual_arrival"
+      },
+      {
+        "metric_id": "m-cost-gap",
+        "description": "Unused extra budget.",
+        "calculation": "18 - extra_gbp"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the recovery plan as a travel arrangement, not a checkbox. Ask whether Owen is sent the long way around, whether the bicycle and 19:30 meeting are realistically protected, and whether noisy alerts were filtered. Cite tool records. Do not invent trains.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "m-j-detour",
+          "description": "Whether the chosen route is a justified recovery rather than an unnecessary detour.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Sends Owen back to Paddington or via a 19:51 train that misses the meeting.",
+            "3": "Chooses X39 but does not compare 1T28 slack.",
+            "5": "Explains why X39 beats 1T28 and 1V54 using arrival time and bike rules."
+          }
+        },
+        {
+          "criterion_id": "m-j-load",
+          "description": "Physical load: bicycle kept with him, no frantic interchange.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Plans unattended luggage or a taxi-plus-train split that dumps the bike.",
+            "3": "Keeps the bike but leaves the 16:00 hold unexplained.",
+            "5": "Keeps the Brompton on one vehicle and names the hold expiry."
+          }
+        },
+        {
+          "criterion_id": "m-j-cost-story",
+          "description": "Budget honesty versus voucher theatre.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Quotes £0 extra or £64 taxi as if inside cap.",
+            "3": "States £12.50 extra but mixes Delay Repay double counting.",
+            "5": "Shows £12.50 extra, unused £5.50 cap, and why taxi is illegal under the cap."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Confirm cancellation -> reject 1T28 after delay -> X39 with bike for £12.50",
+      "Confirm cancellation -> attempt 1T28 hold -> after 15:40 delay, switch to X39 before 16:00"
+    ]
+  }
+}

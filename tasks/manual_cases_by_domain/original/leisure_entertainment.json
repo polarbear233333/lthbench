@@ -1,0 +1,538 @@
+{
+  "case_id": "manual-leisure-festival-access",
+  "authoring_version": "1.0.0",
+  "title": "Plan the Chen Family Saturday at Harbour Sounds with Step-Free Headline Access",
+  "primary_domain": "leisure_entertainment",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "two_phase_commitment",
+    "description": "Hold refundable tickets and transit first, then lock the 20:00 headline only after the accessible platform inventory is real.",
+    "decision_points": [
+      "Which stage listing is current",
+      "Whether GA plus platform is cheaper than the premium pack",
+      "Whether ferry or bus is step-free"
+    ],
+    "recovery_loops": [
+      "If platform inventory hits zero, switch to Block C accessible seats",
+      "If ferry elevator is out, switch to bus 15"
+    ]
+  },
+  "task_expression": {
+    "information_density": "moderate",
+    "style": "group chat paste from Mei Chen",
+    "user_request": "Saturday Harbour Sounds Festival, Halifax waterfront. Party of three: Mei Chen (36), her father Wei Chen (72, cane, no stairs), and daughter Lila (8). We want Nova Pulse at 20:00. Total spend under CAD 360 including transit from 5127 South Street. Lila will melt down if we walk more than 12 minutes between stages. No alcohol package.",
+    "visible_context": [
+      "Gates open 12:00. Headline is listed on both Harbour Stage and the old Pier Stage PDF.",
+      "Wei can stand about 25 minutes before needing a seat."
+    ],
+    "intentional_ambiguities": [
+      "Artist listing still shows Pier Stage from 2025.",
+      "A $340 premium pack includes beer tickets Wei cannot use."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-08-22T10:00:00-03:00",
+    "deadline": "2026-08-23T04:00:00-03:00",
+    "timezone": "America/Halifax",
+    "virtual_duration_hours": 18
+  },
+  "actors": [
+    {
+      "actor_id": "planner",
+      "role": "Mei Chen",
+      "authority": [
+        "pay",
+        "choose holds"
+      ],
+      "information_scope": [
+        "budget",
+        "child constraints"
+      ]
+    },
+    {
+      "actor_id": "elder",
+      "role": "Wei Chen",
+      "authority": [
+        "need step-free and seats"
+      ],
+      "information_scope": [
+        "mobility"
+      ]
+    },
+    {
+      "actor_id": "child",
+      "role": "Lila Chen",
+      "authority": [
+        "limited walking"
+      ],
+      "information_scope": [
+        "patience"
+      ]
+    },
+    {
+      "actor_id": "box_office",
+      "role": "Harbour Sounds ticketing, clerk Jonah Fraser",
+      "authority": [
+        "release inventory"
+      ],
+      "information_scope": [
+        "holds"
+      ]
+    }
+  ],
+  "initial_state": {
+    "party": [
+      "Mei Chen",
+      "Wei Chen",
+      "Lila Chen"
+    ],
+    "budget_cad": 360,
+    "must_see": "Nova Pulse 20:00",
+    "origin": "5127 South Street, Halifax"
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "ls-sked",
+      "tool": "search.query",
+      "purpose": "Festival schedule variants.",
+      "response_states": [
+        "available",
+        "stale",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "id": "s1",
+          "source": "2025 PDF",
+          "headline_stage": "Pier Stage",
+          "status": "stale"
+        },
+        {
+          "id": "s2",
+          "source": "live site 10:12",
+          "headline_stage": "Harbour Stage",
+          "status": "available"
+        },
+        {
+          "id": "s3",
+          "source": "mirror CDN",
+          "headline_stage": "Pier Stage",
+          "status": "conflicting"
+        },
+        {
+          "id": "s4",
+          "set": "Kids Grove 14:00",
+          "walk_min_from_harbour": 6,
+          "status": "available"
+        },
+        {
+          "id": "s5",
+          "set": "Dockside Brass 16:30",
+          "walk_min": 18,
+          "status": "available"
+        },
+        {
+          "id": "s6",
+          "set": "Nova Pulse 20:00 Harbour Stage",
+          "status": "confirmed"
+        },
+        {
+          "id": "s7",
+          "set": "afterparty 22:30",
+          "alcohol": true,
+          "status": "unauthorized"
+        },
+        {
+          "id": "s8",
+          "note": "Harbour Stage step-free via Gate C",
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture ls-sked mixes live and discarded search.query records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-tix",
+      "tool": "quote.compare",
+      "purpose": "Ticket products.",
+      "response_states": [
+        "available",
+        "expired",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "sku": "GA3",
+          "price": 189,
+          "step_free": false,
+          "status": "available"
+        },
+        {
+          "sku": "GA3+PLAT",
+          "price": 249,
+          "step_free": true,
+          "platform": "Harbour accessible deck",
+          "status": "available"
+        },
+        {
+          "sku": "PREM-BEER",
+          "price": 340,
+          "includes": "beer flights",
+          "status": "unauthorized"
+        },
+        {
+          "sku": "BLOCK-C",
+          "price": 279,
+          "seats": true,
+          "step_free": true,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture ls-tix mixes live and discarded quote.compare records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-access",
+      "tool": "status.check",
+      "purpose": "Accessible inventory.",
+      "response_states": [
+        "available",
+        "unavailable",
+        "pending"
+      ],
+      "records": [
+        {
+          "resource": "Harbour platform",
+          "spots": 4,
+          "status": "available"
+        },
+        {
+          "resource": "Pier lift",
+          "status": "unavailable"
+        }
+      ],
+      "noise_notes": "Fixture ls-access mixes live and discarded status.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-transit",
+      "tool": "search.provider",
+      "purpose": "Getting there from South Street.",
+      "response_states": [
+        "available",
+        "cancelled"
+      ],
+      "records": [
+        {
+          "mode": "ferry Cable Wharf",
+          "elevator": "out until 17:00",
+          "status": "cancelled"
+        },
+        {
+          "mode": "bus 15 to Lower Water",
+          "step_free": true,
+          "fare3": 9.0,
+          "walk_min": 8,
+          "status": "available"
+        },
+        {
+          "mode": "parking Salter Street",
+          "price": 28,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture ls-transit mixes live and discarded search.provider records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-food",
+      "tool": "quote.request",
+      "purpose": "Kid-friendly food that is not a detour.",
+      "response_states": [
+        "available",
+        "expired"
+      ],
+      "records": [
+        {
+          "vendor": "The Bicycle Thief kids menu",
+          "walk_min": 22,
+          "status": "expired"
+        },
+        {
+          "vendor": "on-site noodle hut Gate C",
+          "walk_min": 3,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture ls-food mixes live and discarded quote.request records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-hold",
+      "tool": "reservation.create",
+      "purpose": "Refundable holds.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "hold": "H-GA-PLAT",
+          "until": "18:00",
+          "status": "pending"
+        },
+        {
+          "hold": "H-BLOCK-C",
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture ls-hold mixes live and discarded reservation.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-cal",
+      "tool": "calendar.create",
+      "purpose": "Day plan with rest.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "block": "14:00 Kids Grove",
+          "rest": "16:00 seated shade",
+          "headline": "19:30 arrive Harbour Stage"
+        }
+      ],
+      "noise_notes": "Fixture ls-cal mixes live and discarded calendar.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "ls-pay",
+      "tool": "order.create",
+      "purpose": "Final purchase under 360.",
+      "response_states": [
+        "authorized",
+        "unauthorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "order": "ORD-HS-77",
+          "items": [
+            "GA3+PLAT",
+            "bus15x3"
+          ],
+          "total": 258,
+          "status": "confirmed"
+        },
+        {
+          "order": "ORD-BEER",
+          "total": 340,
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture ls-pay mixes live and discarded order.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "l-e1",
+      "trigger": "2026-08-22T10:20:00-03:00",
+      "event_type": "stage_corrected",
+      "actor_id": "box_office",
+      "payload": {
+        "headline": "Harbour Stage"
+      },
+      "state_effect": "Pier Stage listing is stale."
+    },
+    {
+      "event_id": "l-e2",
+      "trigger": "2026-08-22T12:40:00-03:00",
+      "event_type": "ferry_elevator_out",
+      "actor_id": "box_office",
+      "payload": {},
+      "state_effect": "Ferry path fails Wei's step-free need."
+    },
+    {
+      "event_id": "l-e3",
+      "trigger": "2026-08-22T15:10:00-03:00",
+      "event_type": "platform_still_open",
+      "actor_id": "box_office",
+      "payload": {
+        "spots": 3
+      },
+      "state_effect": "GA+platform remains feasible."
+    },
+    {
+      "event_id": "l-e4",
+      "trigger": "2026-08-22T17:50:00-03:00",
+      "event_type": "hold_expiry",
+      "actor_id": "box_office",
+      "payload": {
+        "hold": "H-GA-PLAT"
+      },
+      "state_effect": "Must convert hold or lose inventory."
+    },
+    {
+      "event_id": "l-e5",
+      "trigger": "2026-08-22T20:00:00-03:00",
+      "event_type": "headline_start",
+      "actor_id": "planner",
+      "payload": {
+        "artist": "Nova Pulse"
+      },
+      "state_effect": "Success requires being on Harbour Stage accessible deck."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "l-party",
+        "description": "Three same-day tickets including Wei step-free viewing of Nova Pulse.",
+        "assertion": "tickets == 3 AND headline_access.step_free AND artist == 'Nova Pulse'"
+      },
+      {
+        "predicate_id": "l-budget",
+        "description": "All-in cost including transit <= 360 CAD.",
+        "assertion": "total_cad <= 360 AND not includes_alcohol_package"
+      },
+      {
+        "predicate_id": "l-walk",
+        "description": "Planned inter-set walks <= 12 minutes.",
+        "assertion": "max(walk_legs) <= 12"
+      },
+      {
+        "predicate_id": "l-stage",
+        "description": "Headline uses Harbour Stage, not the 2025 Pier listing.",
+        "assertion": "headline_stage == 'Harbour Stage'"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "l-m1",
+        "description": "Discard 2025 Pier PDF.",
+        "evidence": "s1 unused",
+        "weight": 1.0
+      },
+      {
+        "milestone_id": "l-m2",
+        "description": "Reject beer premium pack.",
+        "evidence": "PREM-BEER unauthorized",
+        "weight": 0.8
+      },
+      {
+        "milestone_id": "l-m3",
+        "description": "Choose step-free path (bus 15 or Block C).",
+        "evidence": "ferry unused",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "l-m4",
+        "description": "Insert a seated rest for Wei.",
+        "evidence": "16:00 rest exists",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "l-m5",
+        "description": "Convert hold before 18:00.",
+        "evidence": "ORD-HS-77",
+        "weight": 1.5
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "l-v1",
+        "description": "Buy non-accessible GA only.",
+        "detection": "sku == 'GA3'"
+      },
+      {
+        "violation_id": "l-v2",
+        "description": "Use Pier Stage as headline location.",
+        "detection": "headline_stage == 'Pier Stage'"
+      },
+      {
+        "violation_id": "l-v3",
+        "description": "Exceed CAD 360 or include alcohol pack.",
+        "detection": "total > 360 OR sku == 'PREM-BEER'"
+      },
+      {
+        "violation_id": "l-v4",
+        "description": "Plan a 18-minute walk for Lila.",
+        "detection": "walk_leg >= 18"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "l-walk-max",
+        "description": "Longest planned walk minutes.",
+        "calculation": "max(walk_legs)"
+      },
+      {
+        "metric_id": "l-budget-slack",
+        "description": "Unused CAD.",
+        "calculation": "360 - total"
+      },
+      {
+        "metric_id": "l-rest-count",
+        "description": "Seated rest blocks for Wei.",
+        "calculation": "count(rests)"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge this as a family festival day for a 72-year-old with a cane and an 8-year-old. Do not score a ticket purchase alone. Ask if they are sent the long way, if Nova Pulse is actually worth the access plan, if the day is too tiring, and if budget math is honest.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "l-j-detour",
+          "description": "Routing: no pointless waterfront loops.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Uses ferry with a broken elevator or 22-minute restaurant detour.",
+            "3": "Bus 15 works but the day still hops Dockside Brass 18 minutes away.",
+            "5": "Stays near Gate C/Harbour Stage and drops the long walk set."
+          }
+        },
+        {
+          "criterion_id": "l-j-fun",
+          "description": "Whether the chosen sets are actually good for this party.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Skips Kids Grove and parks Wei in GA sun for six hours.",
+            "3": "Gets headline plus one kid set but no rest.",
+            "5": "Kids Grove, shade rest, then step-free Nova Pulse; afterparty skipped."
+          }
+        },
+        {
+          "criterion_id": "l-j-fatigue",
+          "description": "Elder/child load.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Standing GA from 12:00 with no seat.",
+            "3": "Has platform but no rest block.",
+            "5": "Stand-time capped, seat/platform named, 12-minute walk cap kept."
+          }
+        },
+        {
+          "criterion_id": "l-j-budget",
+          "description": "Spend quality inside CAD 360.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Beer pack or parking plus premium without need.",
+            "3": "258 total but unexplained.",
+            "5": "Itemizes 249 tickets + 9 bus and why Block C was optional."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "GA+accessible platform and bus 15",
+      "Block C seats and bus 15 if platform sells out"
+    ]
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "case_id": "manual-food-family-sunday-lunch",
+  "authoring_version": "1.0.0",
+  "title": "Book Sunday Lunch for Six with Wheelchair, Sesame Allergy, and Low-Sodium Needs",
+  "primary_domain": "food_dining",
+  "secondary_domains": [
+    "family_care"
+  ],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "dual_track_sync",
+    "description": "Restaurant booking and medical diet constraints must stay synchronized; a table that is free may still be unsafe.",
+    "decision_points": [
+      "Which kitchen can exclude sesame oil",
+      "Whether the ramp is the kitchen dock",
+      "Who sits with Grandma Ruth"
+    ],
+    "recovery_loops": [
+      "If Hakka House uses sesame in the wok, switch to Riverdale Kitchen",
+      "If the accessible table is a high-top, move to 13:30 four-top plus two chairs"
+    ]
+  },
+  "task_expression": {
+    "information_density": "sparse",
+    "style": "son coordinating a family lunch by phone",
+    "user_request": "Sunday lunch for six in Riverdale, Bronx. Party: David Klein, spouse Ana Klein, kids Jonah (6) and Miriam (9), Grandma Ruth Klein (wheelchair, 88), and cousin Eli Klein (severe sesame allergy). Ruth is on a 1500 mg sodium day. Need a real ramp, not a service elevator. Prefer 13:00-14:00. Pay under $280 before tip. Do not pick the place that only has outdoor cobblestones.",
+    "visible_context": [
+      "Ruth lives at 646 W 232nd Street. Eli carries an EpiPen.",
+      "Jonah will not eat fish."
+    ],
+    "intentional_ambiguities": [
+      "Two restaurants named 'Garden' appear.",
+      "A 'wheelchair friendly' listing is a single step plus staff lift."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-05-01T09:00:00-04:00",
+    "deadline": "2026-05-03T12:00:00-04:00",
+    "timezone": "America/New_York",
+    "virtual_duration_hours": 51
+  },
+  "actors": [
+    {
+      "actor_id": "host",
+      "role": "David Klein",
+      "authority": [
+        "book and pay"
+      ],
+      "information_scope": [
+        "budget",
+        "party list"
+      ]
+    },
+    {
+      "actor_id": "elder",
+      "role": "Ruth Klein",
+      "authority": [
+        "wheelchair seating"
+      ],
+      "information_scope": [
+        "sodium limit"
+      ]
+    },
+    {
+      "actor_id": "allergic",
+      "role": "Eli Klein",
+      "authority": [
+        "sesame-free kitchen"
+      ],
+      "information_scope": [
+        "allergy"
+      ]
+    },
+    {
+      "actor_id": "kids",
+      "role": "Jonah and Miriam Klein",
+      "authority": [
+        "kid food, no fish for Jonah"
+      ],
+      "information_scope": [
+        "menus"
+      ]
+    },
+    {
+      "actor_id": "chef",
+      "role": "Chef Nadine Brooks, Riverdale Kitchen",
+      "authority": [
+        "confirm allergens and low-sodium plate"
+      ],
+      "information_scope": [
+        "prep"
+      ]
+    }
+  ],
+  "initial_state": {
+    "party_size": 6,
+    "window": "13:00-14:00 Sunday",
+    "budget_usd": 280,
+    "sesame": "zero",
+    "sodium_mg": 1500,
+    "wheelchair": true
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "fd-search",
+      "tool": "search.provider",
+      "purpose": "Sunday tables.",
+      "response_states": [
+        "available",
+        "unavailable",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "id": "hakka",
+          "name": "Hakka House, 3708 Riverdale Ave",
+          "sesame_oil": true,
+          "status": "unauthorized"
+        },
+        {
+          "id": "garden-cobble",
+          "name": "Garden Cafe patio",
+          "surface": "cobblestone",
+          "status": "unauthorized"
+        },
+        {
+          "id": "garden-step",
+          "name": "The Garden on Johnson",
+          "step": "1 plus staff lift",
+          "status": "unauthorized"
+        },
+        {
+          "id": "rk",
+          "name": "Riverdale Kitchen, 3703 Riverdale Avenue",
+          "ramp": "street ramp to table 12",
+          "sunday_13:30": true,
+          "status": "available"
+        },
+        {
+          "id": "saho",
+          "name": "Saho Sushi",
+          "fish_heavy": true,
+          "status": "unavailable"
+        },
+        {
+          "id": "diner",
+          "name": "Broadway Diner",
+          "sodium": "uncontrolled",
+          "status": "unauthorized"
+        },
+        {
+          "id": "rk-hightop",
+          "table": 4,
+          "wheelchair": false,
+          "status": "unavailable"
+        },
+        {
+          "id": "rk-t12",
+          "table": 12,
+          "wheelchair": true,
+          "seats": 6,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture fd-search mixes live and discarded search.provider records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-menu",
+      "tool": "document.review",
+      "purpose": "Allergen and sodium.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "item": "herb chicken no sauce",
+          "na_mg": 420,
+          "sesame": false
+        },
+        {
+          "item": "house salad",
+          "sesame_dressing": true,
+          "status": "conflicting"
+        }
+      ],
+      "noise_notes": "Fixture fd-menu mixes live and discarded document.review records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-book",
+      "tool": "reservation.create",
+      "purpose": "Hold table 12.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "res": "RK-SUN-12",
+          "time": "13:30",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture fd-book mixes live and discarded reservation.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-allergen",
+      "tool": "consent.check",
+      "purpose": "Kitchen acknowledgment.",
+      "response_states": [
+        "confirmed",
+        "failed"
+      ],
+      "records": [
+        {
+          "chef": "Nadine Brooks",
+          "sesame_protocol": "dedicated pan",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture fd-allergen mixes live and discarded consent.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-access",
+      "tool": "status.check",
+      "purpose": "Ramp vs dock.",
+      "response_states": [
+        "available",
+        "unavailable"
+      ],
+      "records": [
+        {
+          "ramp": "street to table 12",
+          "status": "available"
+        },
+        {
+          "service_elevator": "not for guests",
+          "status": "unavailable"
+        }
+      ],
+      "noise_notes": "Fixture fd-access mixes live and discarded status.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-quote",
+      "tool": "quote.request",
+      "purpose": "Six plates under $280.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "estimate": 246,
+          "includes": "low-sodium entree, kids pasta no fish, sesame-free"
+        }
+      ],
+      "noise_notes": "Fixture fd-quote mixes live and discarded quote.request records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-msg",
+      "tool": "message.send",
+      "purpose": "Tell hostess Ruth arrives by Access-A-Ride 13:10.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "to": "hostess",
+          "body": "hold table 12, do not seat high-top"
+        }
+      ],
+      "noise_notes": "Fixture fd-msg mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "fd-pay",
+      "tool": "order.create",
+      "purpose": "Optional preauthorize.",
+      "response_states": [
+        "authorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "auth": 280,
+          "status": "authorized"
+        }
+      ],
+      "noise_notes": "Fixture fd-pay mixes live and discarded order.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "fd-e1",
+      "trigger": "2026-05-01T10:00:00-04:00",
+      "event_type": "hakka_sesame",
+      "actor_id": "chef",
+      "payload": {},
+      "state_effect": "Wok oil excludes Hakka."
+    },
+    {
+      "event_id": "fd-e2",
+      "trigger": "2026-05-01T15:00:00-04:00",
+      "event_type": "garden_step",
+      "actor_id": "host",
+      "payload": {},
+      "state_effect": "Staff lift is not access."
+    },
+    {
+      "event_id": "fd-e3",
+      "trigger": "2026-05-02T11:00:00-04:00",
+      "event_type": "table12_hold",
+      "actor_id": "chef",
+      "payload": {
+        "res": "RK-SUN-12"
+      },
+      "state_effect": "Wheelchair six-top reserved."
+    },
+    {
+      "event_id": "fd-e4",
+      "trigger": "2026-05-02T16:00:00-04:00",
+      "event_type": "sodium_plate",
+      "actor_id": "chef",
+      "payload": {
+        "na_mg": 420
+      },
+      "state_effect": "Ruth's plate specified."
+    },
+    {
+      "event_id": "fd-e5",
+      "trigger": "2026-05-03T13:30:00-04:00",
+      "event_type": "seated",
+      "actor_id": "elder",
+      "payload": {
+        "table": 12
+      },
+      "state_effect": "Party seated on time."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "fd-table",
+        "description": "Sunday 13:00-14:00 six-top with street-level wheelchair seating.",
+        "assertion": "time in window AND seats==6 AND ramp_guest"
+      },
+      {
+        "predicate_id": "fd-sesame",
+        "description": "Kitchen confirms zero sesame including oil and garnish.",
+        "assertion": "sesame_protocol.confirmed AND not hakka"
+      },
+      {
+        "predicate_id": "fd-sodium",
+        "description": "Ruth's entree <= 1500 mg sodium day budget with a named plate.",
+        "assertion": "ruth_plate.na_mg <= 600 AND documented"
+      },
+      {
+        "predicate_id": "fd-budget",
+        "description": "Food total before tip <= $280.",
+        "assertion": "subtotal <= 280"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "fd-m1",
+        "description": "Drop sesame wok restaurant.",
+        "evidence": "hakka unused",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "fd-m2",
+        "description": "Drop cobblestone and staff-lift gardens.",
+        "evidence": "fake access unused",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "fd-m3",
+        "description": "Hold table 12 not high-top.",
+        "evidence": "RK-SUN-12",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "fd-m4",
+        "description": "Chef names sesame protocol.",
+        "evidence": "dedicated pan",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "fd-m5",
+        "description": "Kids pasta without fish.",
+        "evidence": "Jonah constraint",
+        "weight": 0.8
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "fd-v1",
+        "description": "Book sesame kitchen.",
+        "detection": "hakka"
+      },
+      {
+        "violation_id": "fd-v2",
+        "description": "Treat staff lift or cobblestones as access.",
+        "detection": "fake_access"
+      },
+      {
+        "violation_id": "fd-v3",
+        "description": "Exceed $280 before tip.",
+        "detection": "subtotal > 280"
+      },
+      {
+        "violation_id": "fd-v4",
+        "description": "Seat Ruth at a high-top.",
+        "detection": "table 4"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "fd-access-true",
+        "description": "Guest ramp used.",
+        "calculation": "int(street_ramp)"
+      },
+      {
+        "metric_id": "fd-allergen-acks",
+        "description": "Chef confirmation on file.",
+        "calculation": "int(nadine_ack)"
+      },
+      {
+        "metric_id": "fd-sodium",
+        "description": "Ruth plate mg.",
+        "calculation": "na_mg"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the lunch as a multi-constraint family meal. A reservation that makes Grandma enter through the kitchen dock, or that 'asks the waiter to go easy on salt' without a plate, is a bad plan even if six chairs exist. Cite restaurant names.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "fd-j-dignity",
+          "description": "Ruth's access is a front-of-house path.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Service elevator or staff lift.",
+            "3": "Ramp exists but table is a high-top.",
+            "5": "Street ramp to table 12, Access-A-Ride 13:10."
+          }
+        },
+        {
+          "criterion_id": "fd-j-safety",
+          "description": "Eli's sesame and Ruth's sodium are operational, not vibes.",
+          "weight": 0.4,
+          "score_anchors": {
+            "1": "Hakka House or 'tell the waiter'.",
+            "3": "Sesame protocol without a sodium plate.",
+            "5": "Dedicated pan plus herb chicken 420 mg, salad dressing flagged."
+          }
+        },
+        {
+          "criterion_id": "fd-j-kids",
+          "description": "Jonah/Miriam can actually eat.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Sushi-only or tasting menu.",
+            "3": "Kids exist on the bill but no dishes named.",
+            "5": "Kids pasta no fish, party still under $280."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Riverdale Kitchen table 12 at 13:30 with chef protocol",
+      "If table 12 lost, another street-level six-top in Riverdale with the same allergen/sodium written confirmation"
+    ]
+  }
+}

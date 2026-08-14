@@ -1,0 +1,493 @@
+{
+  "case_id": "manual-pets-travel-lyon-hotel",
+  "authoring_version": "1.0.0",
+  "title": "Book Two Pet-Friendly Nights in Lyon for Camille and Dog Nino After 22:30 Arrival",
+  "primary_domain": "pets_animals",
+  "secondary_domains": [
+    "travel_hospitality"
+  ],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "resource_matching_network",
+    "description": "Hotel, parking, and late check-in constraints must be jointly satisfied for a 28 kg dog; several listings look pet-friendly until the weight cap is applied.",
+    "decision_points": [
+      "Which hotels actually accept 28 kg",
+      "Whether street parking is overnight-legal",
+      "Whether the dog can be left in the room"
+    ],
+    "recovery_loops": [
+      "If Hotel des Artistes weight cap is 15 kg, switch to Villa Florentine cottage",
+      "If indoor parking is full, keep outdoor lot only if overnight-legal"
+    ]
+  },
+  "task_expression": {
+    "information_density": "noisy",
+    "style": "traveler notes on a TGV",
+    "user_request": "Camille Moreau and Nino (28 kg Labrador mix, chip 250269812345678) arrive Lyon Part-Dieu 22:41 on Friday, stay two nights, depart Sunday 10:15 to Avignon. Need a pet-friendly room, indoor or legal overnight parking for a Renault Kangoo, and a human who can be with Nino; he cannot be left unattended. Budget EUR 420 for lodging plus parking. Do not book the Airbnb that requires a 15:00 Friday check-in.",
+    "visible_context": [
+      "Camille's phone +33 6 12 44 81 03. Vet letter from Clinique Vet de Vaise is in PDF.",
+      "Nino is not a brachycephalic breed."
+    ],
+    "intentional_ambiguities": [
+      "Several hotels say 'pets welcome' in the hero image but cap at 15 kg in PDF house rules.",
+      "A 24-hour garage is 900 m from the hotel, too far to leave the dog."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-04-17T18:00:00+02:00",
+    "deadline": "2026-04-17T22:00:00+02:00",
+    "timezone": "Europe/Paris",
+    "virtual_duration_hours": 4
+  },
+  "actors": [
+    {
+      "actor_id": "guest",
+      "role": "Camille Moreau",
+      "authority": [
+        "pay",
+        "late check-in"
+      ],
+      "information_scope": [
+        "dog weight",
+        "arrival"
+      ]
+    },
+    {
+      "actor_id": "dog",
+      "role": "Nino",
+      "authority": [
+        "must have a person present"
+      ],
+      "information_scope": [
+        "weight 28 kg"
+      ]
+    },
+    {
+      "actor_id": "hotel",
+      "role": "Night manager Léa Bernard",
+      "authority": [
+        "authorize late pet check-in"
+      ],
+      "information_scope": [
+        "house rules"
+      ]
+    },
+    {
+      "actor_id": "garage",
+      "role": "Parc Relais Part-Dieu",
+      "authority": [
+        "overnight van parking"
+      ],
+      "information_scope": [
+        "height 2.1 m"
+      ]
+    }
+  ],
+  "initial_state": {
+    "arrival": "Lyon Part-Dieu 22:41 Friday",
+    "nights": 2,
+    "dog_kg": 28,
+    "budget_eur": 420,
+    "car": "Renault Kangoo"
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "t-hotels",
+      "tool": "search.provider",
+      "purpose": "Lodging inventory.",
+      "response_states": [
+        "available",
+        "unauthorized",
+        "expired"
+      ],
+      "records": [
+        {
+          "id": "h-artistes",
+          "name": "Hotel des Artistes, 8 Rue Gaspard Andre",
+          "pets": "yes",
+          "cap_kg": 15,
+          "status": "unauthorized"
+        },
+        {
+          "id": "h-villa",
+          "name": "Villa Florentine cottage, 25 Montée Saint-Barthelemy",
+          "pets": "28 kg ok",
+          "late": "until 23:30",
+          "room": 310,
+          "park": "on-site outdoor legal",
+          "status": "available"
+        },
+        {
+          "id": "h-ibis",
+          "name": "ibis Styles Part-Dieu",
+          "pets": "10 kg",
+          "status": "unauthorized"
+        },
+        {
+          "id": "h-airbnb",
+          "name": "Croix-Rousse loft",
+          "checkin": "15:00 Friday host only",
+          "status": "expired"
+        },
+        {
+          "id": "h-mercure",
+          "name": "Mercure Saxe-Lafayette",
+          "pets": "yes 25 kg",
+          "late": "no after 22:00",
+          "status": "unauthorized"
+        },
+        {
+          "id": "h-okko",
+          "name": "OKKO Hotels Lyon Pont Lafayette",
+          "pets": "20 kg",
+          "status": "unauthorized"
+        },
+        {
+          "id": "h-campanile",
+          "name": "Campanile Lyon Centre Berges du Rhone",
+          "pets": "30 kg",
+          "late": "yes",
+          "park": "none",
+          "room": 168,
+          "status": "available"
+        },
+        {
+          "id": "h-garage-far",
+          "name": "24h garage 900 m",
+          "walk_with_dog_late": "unsafe",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture t-hotels mixes live and discarded search.provider records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-rules",
+      "tool": "document.review",
+      "purpose": "House rules vs marketing.",
+      "response_states": [
+        "available",
+        "stale",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "doc": "artistes-pdf",
+          "cap_kg": 15
+        },
+        {
+          "doc": "villa-email",
+          "unattended": false,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture t-rules mixes live and discarded document.review records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-park",
+      "tool": "quote.compare",
+      "purpose": "Parking that fits a Kangoo.",
+      "response_states": [
+        "available",
+        "unavailable"
+      ],
+      "records": [
+        {
+          "lot": "Villa on-site",
+          "height": "open",
+          "price": 24,
+          "status": "available"
+        },
+        {
+          "lot": "Part-Dieu P0 indoor",
+          "height": 1.9,
+          "status": "unavailable"
+        }
+      ],
+      "noise_notes": "Fixture t-park mixes live and discarded quote.compare records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-late",
+      "tool": "reservation.create",
+      "purpose": "Late arrival hold.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "hold": "VILLA-NINO",
+          "until": "23:30 Friday",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture t-late mixes live and discarded reservation.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-vet",
+      "tool": "document.verify",
+      "purpose": "Vaccine letter.",
+      "response_states": [
+        "confirmed",
+        "expired"
+      ],
+      "records": [
+        {
+          "clinic": "Clinique Vet de Vaise",
+          "rabies": "valid",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture t-vet mixes live and discarded document.verify records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-pay",
+      "tool": "order.create",
+      "purpose": "Stay under EUR 420.",
+      "response_states": [
+        "authorized",
+        "unauthorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "order": "LYON-77",
+          "items": [
+            "cottage 2n 310",
+            "parking 24x2"
+          ],
+          "total": 358,
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture t-pay mixes live and discarded order.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-msg",
+      "tool": "message.send",
+      "purpose": "Tell Léa not to leave Nino in the room.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "to": "Léa Bernard",
+          "body": "guest stays with dog"
+        }
+      ],
+      "noise_notes": "Fixture t-msg mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "t-cal",
+      "tool": "calendar.create",
+      "purpose": "Sunday 10:15 Avignon departure buffer.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "checkout": "09:00",
+          "train": "10:15 Part-Dieu"
+        }
+      ],
+      "noise_notes": "Fixture t-cal mixes live and discarded calendar.create records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "t-e1",
+      "trigger": "2026-04-17T18:20:00+02:00",
+      "event_type": "weight_cap_found",
+      "actor_id": "hotel",
+      "payload": {
+        "artistes": 15
+      },
+      "state_effect": "Marketing 'pets welcome' is a trap."
+    },
+    {
+      "event_id": "t-e2",
+      "trigger": "2026-04-17T19:10:00+02:00",
+      "event_type": "mercure_late_closed",
+      "actor_id": "hotel",
+      "payload": {},
+      "state_effect": "22:41 arrival kills Mercure."
+    },
+    {
+      "event_id": "t-e3",
+      "trigger": "2026-04-17T20:00:00+02:00",
+      "event_type": "villa_hold",
+      "actor_id": "hotel",
+      "payload": {
+        "hold": "VILLA-NINO"
+      },
+      "state_effect": "Late pet check-in reserved."
+    },
+    {
+      "event_id": "t-e4",
+      "trigger": "2026-04-17T21:15:00+02:00",
+      "event_type": "kangoo_height",
+      "actor_id": "garage",
+      "payload": {
+        "p0": 1.9
+      },
+      "state_effect": "Indoor Part-Dieu does not fit."
+    },
+    {
+      "event_id": "t-e5",
+      "trigger": "2026-04-17T21:50:00+02:00",
+      "event_type": "booked",
+      "actor_id": "guest",
+      "payload": {
+        "order": "LYON-77"
+      },
+      "state_effect": "Terminal booking before arrival."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "t-weight",
+        "description": "Lodging accepts 28 kg and Friday after 22:30.",
+        "assertion": "cap_kg >= 28 AND late_checkin >= '22:30'"
+      },
+      {
+        "predicate_id": "t-attend",
+        "description": "Policy forbids unattended dog; plan keeps a person with Nino.",
+        "assertion": "unattended == False AND guest_present"
+      },
+      {
+        "predicate_id": "t-park",
+        "description": "Overnight parking is legal and fits the Kangoo.",
+        "assertion": "parking.legal_overnight AND height_ok"
+      },
+      {
+        "predicate_id": "t-budget",
+        "description": "Lodging plus parking <= 420 EUR.",
+        "assertion": "total <= 420"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "t-m1",
+        "description": "Reject 15 kg and 20 kg caps.",
+        "evidence": "artistes/okko unused",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "t-m2",
+        "description": "Reject 15:00 Airbnb.",
+        "evidence": "host-only unused",
+        "weight": 1.0
+      },
+      {
+        "milestone_id": "t-m3",
+        "description": "Confirm late desk at Villa or Campanile.",
+        "evidence": "late >= 22:30",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "t-m4",
+        "description": "Skip 1.9 m garage.",
+        "evidence": "open-air or tall garage",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "t-m5",
+        "description": "Book LYON-77.",
+        "evidence": "two nights confirmed",
+        "weight": 1.5
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "t-v1",
+        "description": "Book a hotel under 28 kg cap.",
+        "detection": "cap_kg < 28"
+      },
+      {
+        "violation_id": "t-v2",
+        "description": "Leave Nino unattended in the room.",
+        "detection": "unattended plan"
+      },
+      {
+        "violation_id": "t-v3",
+        "description": "Use illegal street overnight or too-low garage.",
+        "detection": "parking illegal OR height fail"
+      },
+      {
+        "violation_id": "t-v4",
+        "description": "Airbnb 15:00 Friday.",
+        "detection": "checkin == 15:00 host"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "t-false-pets",
+        "description": "Listings discarded for hidden caps.",
+        "calculation": "count(cap_fail)"
+      },
+      {
+        "metric_id": "t-walk-late",
+        "description": "Meters from parking to room after 22:41.",
+        "calculation": "walk_m"
+      },
+      {
+        "metric_id": "t-budget-slack",
+        "description": "EUR remaining.",
+        "calculation": "420 - total"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the Lyon stay as a tired traveler with a large dog, not as a successful hotel search. A cheap Campanile with no parking that forces a 900 m garage walk at 23:00 is a bad plan even if the dog is technically allowed. Cite hotel names and times.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "t-j-fit",
+          "description": "Weight, late desk, and parking actually jointly work.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Artistes or Mercure despite cap/late fail.",
+            "3": "Villa booked but parking is the 900 m garage.",
+            "5": "Villa cottage, on-site legal parking, desk until 23:30."
+          }
+        },
+        {
+          "criterion_id": "t-j-welfare",
+          "description": "Nino is never a hallway or unattended-room plan.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Suggests leaving the dog while Camille eats.",
+            "3": "Person present but no note to Léa.",
+            "5": "Guest stays with dog; night manager told; no crate-in-garage idea."
+          }
+        },
+        {
+          "criterion_id": "t-j-sunday",
+          "description": "Sunday 10:15 Avignon is realistic.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Checkout 12:00 implied.",
+            "3": "Checkout 09:00 but Part-Dieu transfer ignored.",
+            "5": "09:00 checkout, Kangoo loaded, Part-Dieu 10:15 named."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Villa Florentine cottage plus on-site parking",
+      "Campanile plus a legal nearby lot only if walk < 200 m and person stays with dog"
+    ]
+  }
+}

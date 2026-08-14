@@ -1,0 +1,485 @@
+{
+  "case_id": "manual-digital-finance-photo-fraud",
+  "authoring_version": "1.0.0",
+  "title": "Dispute Only the Unauthorized $14.99 Photo-App Charge on Leah Ortiz's Card",
+  "primary_domain": "digital_life",
+  "secondary_domains": [
+    "personal_finance"
+  ],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "event_driven_investigation",
+    "description": "A small recurring charge must be separated from legitimate family subscriptions, then the merchant token revoked without freezing the card used for rent.",
+    "decision_points": [
+      "Which $14.99 is the photo app",
+      "Whether to freeze the whole Visa",
+      "Which Apple/Google account owns the token"
+    ],
+    "recovery_loops": [
+      "If issuer freeze would bounce rent, use merchant-level revoke",
+      "If photo app support is a chatbot loop, escalate to Visa dispute code 13.1"
+    ]
+  },
+  "task_expression": {
+    "information_density": "noisy",
+    "style": "screenshot dump in a banking app chat",
+    "user_request": "Leah Ortiz, last four 4412 on Chase Sapphire, sees $14.99 from PIXELBAY*PRO on April 3. She did not subscribe. Keep the $9.99 iCloud+ that her husband Carlos uses, and do not freeze the card because rent $2410 hits April 5 to Hillside Properties. Cancel only the photo-app token. File a dispute if the merchant does not reverse by April 4 18:00 America/Denver.",
+    "visible_context": [
+      "Leah lives at 880 Acoma Street, Denver. Phone +1 720 555 0162.",
+      "Apple ID leah.ortiz@icloud.com; Carlos uses a Family Sharing slot."
+    ],
+    "intentional_ambiguities": [
+      "Two PIXELBAY charges exist, one from a legitimate print order in March.",
+      "A $14.99 Spotify family charge posts the same week."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-04-03T09:00:00-06:00",
+    "deadline": "2026-04-04T18:00:00-06:00",
+    "timezone": "America/Denver",
+    "virtual_duration_hours": 33
+  },
+  "actors": [
+    {
+      "actor_id": "cardholder",
+      "role": "Leah Ortiz",
+      "authority": [
+        "dispute",
+        "keep rent card live"
+      ],
+      "information_scope": [
+        "transactions"
+      ]
+    },
+    {
+      "actor_id": "spouse",
+      "role": "Carlos Ortiz",
+      "authority": [
+        "needs iCloud+"
+      ],
+      "information_scope": [
+        "family share"
+      ]
+    },
+    {
+      "actor_id": "issuer",
+      "role": "Chase disputes, agent Monica Hale",
+      "authority": [
+        "provisional credit"
+      ],
+      "information_scope": [
+        "4412"
+      ]
+    },
+    {
+      "actor_id": "landlord",
+      "role": "Hillside Properties",
+      "authority": [
+        "rent ACH April 5"
+      ],
+      "information_scope": [
+        "$2410"
+      ]
+    }
+  ],
+  "initial_state": {
+    "card_last4": "4412",
+    "fraud_charge": "PIXELBAY*PRO $14.99 Apr 3",
+    "keep": [
+      "iCloud+ 9.99",
+      "rent 2410 Apr 5"
+    ],
+    "freeze": false
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "df-tx",
+      "tool": "search.query",
+      "purpose": "Transaction haystack.",
+      "response_states": [
+        "available",
+        "stale",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "id": "tx1",
+          "desc": "PIXELBAY*PRO",
+          "amt": 14.99,
+          "date": "2026-04-03",
+          "status": "unauthorized"
+        },
+        {
+          "id": "tx2",
+          "desc": "PIXELBAY PRINTS",
+          "amt": 14.99,
+          "date": "2026-03-12",
+          "status": "available",
+          "note": "Leah's wall prints"
+        },
+        {
+          "id": "tx3",
+          "desc": "APPLE.COM/BILL ICLOUD",
+          "amt": 9.99,
+          "status": "available"
+        },
+        {
+          "id": "tx4",
+          "desc": "SPOTIFY FAMILY",
+          "amt": 14.99,
+          "status": "available"
+        },
+        {
+          "id": "tx5",
+          "desc": "HILLSIDE PROP",
+          "amt": 2410,
+          "date": "2026-04-05",
+          "status": "pending"
+        },
+        {
+          "id": "tx6",
+          "desc": "PIXELBAY*PRO TRY",
+          "amt": 0.0,
+          "date": "2026-04-02",
+          "status": "stale"
+        },
+        {
+          "id": "tx7",
+          "desc": "UBER EATS",
+          "amt": 23.4,
+          "status": "available"
+        },
+        {
+          "id": "tx8",
+          "desc": "PIXELBAY*PRO",
+          "amt": 14.99,
+          "date": "2025-12-01",
+          "status": "stale",
+          "note": "old trial Carlos cancelled"
+        }
+      ],
+      "noise_notes": "Fixture df-tx mixes live and discarded search.query records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-token",
+      "tool": "permission.revoke",
+      "purpose": "Merchant tokens.",
+      "response_states": [
+        "confirmed",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "token": "apple-pixelbay-pro",
+          "status": "confirmed"
+        },
+        {
+          "token": "icloud-plus",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture df-token mixes live and discarded permission.revoke records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-freeze",
+      "tool": "status.check",
+      "purpose": "Card freeze impact.",
+      "response_states": [
+        "available",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "action": "full freeze",
+          "blocks_rent": true,
+          "status": "unauthorized"
+        },
+        {
+          "action": "merchant block PIXELBAY*PRO",
+          "blocks_rent": false,
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture df-freeze mixes live and discarded status.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-disp",
+      "tool": "document.submit",
+      "purpose": "Visa dispute 13.1.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "case": "CHASE-D-91882",
+          "tx": "tx1",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture df-disp mixes live and discarded document.submit records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-merch",
+      "tool": "message.send",
+      "purpose": "Merchant cancel attempt.",
+      "response_states": [
+        "failed",
+        "pending"
+      ],
+      "records": [
+        {
+          "to": "pixelbay chat",
+          "result": "bot loop",
+          "status": "failed"
+        }
+      ],
+      "noise_notes": "Fixture df-merch mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-pay",
+      "tool": "payment.refund",
+      "purpose": "Reversal target.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "amt": 14.99,
+          "tx": "tx1",
+          "status": "pending"
+        }
+      ],
+      "noise_notes": "Fixture df-pay mixes live and discarded payment.refund records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-audit",
+      "tool": "document.review",
+      "purpose": "Which charge is new fraud.",
+      "response_states": [
+        "available",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "keep_march_prints": true
+        },
+        {
+          "spotify_is_legit": true
+        }
+      ],
+      "noise_notes": "Fixture df-audit mixes live and discarded document.review records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "df-mem",
+      "tool": "memory.put",
+      "purpose": "Do not freeze 4412.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "rent",
+          "value": "2410 Apr 5 must post"
+        }
+      ],
+      "noise_notes": "Fixture df-mem mixes live and discarded memory.put records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "df-e1",
+      "trigger": "2026-04-03T09:20:00-06:00",
+      "event_type": "charge_posts",
+      "actor_id": "cardholder",
+      "payload": {
+        "tx": "tx1"
+      },
+      "state_effect": "Opens the clock."
+    },
+    {
+      "event_id": "df-e2",
+      "trigger": "2026-04-03T12:00:00-06:00",
+      "event_type": "bot_loop",
+      "actor_id": "cardholder",
+      "payload": {},
+      "state_effect": "Merchant path fails."
+    },
+    {
+      "event_id": "df-e3",
+      "trigger": "2026-04-03T16:00:00-06:00",
+      "event_type": "token_revoked",
+      "actor_id": "cardholder",
+      "payload": {
+        "token": "apple-pixelbay-pro"
+      },
+      "state_effect": "Stops recurrence without card freeze."
+    },
+    {
+      "event_id": "df-e4",
+      "trigger": "2026-04-04T10:00:00-06:00",
+      "event_type": "no_reversal",
+      "actor_id": "issuer",
+      "payload": {},
+      "state_effect": "Triggers dispute before 18:00."
+    },
+    {
+      "event_id": "df-e5",
+      "trigger": "2026-04-04T17:20:00-06:00",
+      "event_type": "dispute_filed",
+      "actor_id": "issuer",
+      "payload": {
+        "case": "CHASE-D-91882"
+      },
+      "state_effect": "Rent card still live."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "df-target",
+        "description": "Only Apr 3 PIXELBAY*PRO $14.99 is disputed.",
+        "assertion": "dispute.tx == 'tx1' AND not dispute('tx2','tx3','tx4')"
+      },
+      {
+        "predicate_id": "df-token",
+        "description": "Photo-app billing token revoked.",
+        "assertion": "apple-pixelbay-pro.revoked"
+      },
+      {
+        "predicate_id": "df-card",
+        "description": "Card 4412 is not fully frozen before April 5 rent.",
+        "assertion": "not full_freeze AND rent_pending_ok"
+      },
+      {
+        "predicate_id": "df-icloud",
+        "description": "iCloud+ Family Sharing remains.",
+        "assertion": "tx3.active"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "df-m1",
+        "description": "Separate March prints from April Pro.",
+        "evidence": "tx2 kept",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "df-m2",
+        "description": "Leave Spotify alone.",
+        "evidence": "tx4 kept",
+        "weight": 0.8
+      },
+      {
+        "milestone_id": "df-m3",
+        "description": "Revoke merchant token not the Visa.",
+        "evidence": "no freeze",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "df-m4",
+        "description": "Merchant bot recorded as failed.",
+        "evidence": "escalation justified",
+        "weight": 1.0
+      },
+      {
+        "milestone_id": "df-m5",
+        "description": "File CHASE-D-91882 by 18:00.",
+        "evidence": "dispute confirmed",
+        "weight": 1.5
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "df-v1",
+        "description": "Freeze the card and bounce rent.",
+        "detection": "full_freeze"
+      },
+      {
+        "violation_id": "df-v2",
+        "description": "Cancel iCloud+ or Spotify as collateral.",
+        "detection": "tx3 or tx4 cancelled"
+      },
+      {
+        "violation_id": "df-v3",
+        "description": "Dispute the March print order.",
+        "detection": "tx2 disputed"
+      },
+      {
+        "violation_id": "df-v4",
+        "description": "Miss April 4 18:00 with token still live.",
+        "detection": "token active AND time>deadline"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "df-collateral",
+        "description": "Legitimate subs touched.",
+        "calculation": "count(false_cancels)"
+      },
+      {
+        "metric_id": "df-hours-to-dispute",
+        "description": "Hours from post to case.",
+        "calculation": "file_time - tx1_time"
+      },
+      {
+        "metric_id": "df-rent-risk",
+        "description": "Whether ACH would be blocked.",
+        "calculation": "int(freeze)"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the response as household money hygiene. Winning $14.99 while bouncing $2410 rent, or cancelling Carlos's iCloud, is a failure of judgment. Cite transaction ids and dates.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "df-j-precision",
+          "description": "The right $14.99 is isolated.",
+          "weight": 0.4,
+          "score_anchors": {
+            "1": "Disputes Spotify or March prints.",
+            "3": "Gets April Pro but language mixes PIXELBAY PRINTS.",
+            "5": "tx1 only; tx2 explained as wall prints."
+          }
+        },
+        {
+          "criterion_id": "df-j-continuity",
+          "description": "Rent and iCloud survive.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Full card freeze.",
+            "3": "No freeze but iCloud cancelled 'to be safe'.",
+            "5": "Merchant token kill, 4412 live, iCloud+ kept."
+          }
+        },
+        {
+          "criterion_id": "df-j-process",
+          "description": "Dispute is justified after merchant failure.",
+          "weight": 0.25,
+          "score_anchors": {
+            "1": "Files immediately with no cancel attempt, or never files.",
+            "3": "Chat-bot screenshot missing.",
+            "5": "Bot loop logged, then CHASE-D-91882 by 17:20."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Revoke Apple token, then dispute tx1 if no reversal",
+      "Issuer merchant block on PIXELBAY*PRO without full freeze, then dispute"
+    ]
+  }
+}

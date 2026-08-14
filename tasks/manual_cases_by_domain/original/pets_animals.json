@@ -1,0 +1,482 @@
+{
+  "case_id": "manual-pets-microchip-transfer",
+  "authoring_version": "1.0.0",
+  "title": "Transfer Luna the Rescue Dog to Imani Bennett Before the 14-Day Clinic Hold Ends",
+  "primary_domain": "pets_animals",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "time_dependent_chain",
+    "description": "Rabies, microchip registry, and city license must be completed in a legal order before the clinic hold expires Wednesday.",
+    "decision_points": [
+      "Which chip number is Luna's",
+      "Whether 2024 rabies is still valid",
+      "Which registry actually holds the implant"
+    ],
+    "recovery_loops": [
+      "If AKC Reunite is empty, query HomeAgain",
+      "If rabies is expired, book Dr. Patel before license"
+    ]
+  },
+  "task_expression": {
+    "information_density": "noisy",
+    "style": "shelter coordinator email",
+    "user_request": "Luna, a 3-year-old female mixed-breed, is on a 14-day hold at Austin Pets Alive!, 1156 W Cesar Chavez Street. Adopter Imani Bennett, 2704 E 12th Street, Apt 6, needs the dog transferred to her name before Wednesday 17:00 America/Chicago. Do not implant a second chip. City of Austin license must match the registry owner. Skip any record for a different dog named Luna at the same clinic.",
+    "visible_context": [
+      "Intake ID APA-88421. Hold started 2026-03-09.",
+      "Imani's phone +1 512 555 0177. Vet of record: South Congress Veterinary Hospital."
+    ],
+    "intentional_ambiguities": [
+      "Two microchip numbers appear in the chart.",
+      "A 2024 rabies certificate belongs to Luna #2, a greyhound."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-03-20T09:00:00-06:00",
+    "deadline": "2026-03-25T17:00:00-06:00",
+    "timezone": "America/Chicago",
+    "virtual_duration_hours": 128
+  },
+  "actors": [
+    {
+      "actor_id": "adopter",
+      "role": "Imani Bennett",
+      "authority": [
+        "sign transfer",
+        "pay license"
+      ],
+      "information_scope": [
+        "identity",
+        "address"
+      ]
+    },
+    {
+      "actor_id": "shelter",
+      "role": "Coordinator Diego Alvarez, Austin Pets Alive!",
+      "authority": [
+        "release hold"
+      ],
+      "information_scope": [
+        "intake file"
+      ]
+    },
+    {
+      "actor_id": "vet",
+      "role": "Dr. Priya Patel, South Congress Veterinary Hospital",
+      "authority": [
+        "rabies if needed"
+      ],
+      "information_scope": [
+        "vaccine history"
+      ]
+    },
+    {
+      "actor_id": "registrar",
+      "role": "HomeAgain support",
+      "authority": [
+        "owner transfer"
+      ],
+      "information_scope": [
+        "chip 981020000123456"
+      ]
+    }
+  ],
+  "initial_state": {
+    "dog": "Luna APA-88421",
+    "chip_true": "981020000123456",
+    "chip_false": "985112004998877",
+    "hold_ends": "2026-03-25T17:00:00-06:00",
+    "owner": "Austin Pets Alive!"
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "p-intake",
+      "tool": "document.collect",
+      "purpose": "Shelter and clinic files.",
+      "response_states": [
+        "available",
+        "conflicting",
+        "stale"
+      ],
+      "records": [
+        {
+          "id": "apa-88421",
+          "name": "Luna",
+          "color": "brindle",
+          "chip": "981020000123456",
+          "status": "available"
+        },
+        {
+          "id": "luna-greyhound",
+          "name": "Luna",
+          "chip": "985112004998877",
+          "rabies": "2024-11",
+          "status": "conflicting"
+        },
+        {
+          "id": "scan-today",
+          "scanner": "HomeAgain wand",
+          "number": "981020000123456",
+          "status": "confirmed"
+        },
+        {
+          "id": "akc-empty",
+          "registry": "AKC Reunite",
+          "status": "unavailable"
+        },
+        {
+          "id": "homeagain",
+          "registry": "HomeAgain",
+          "owner": "Austin Pets Alive!",
+          "status": "available"
+        },
+        {
+          "id": "rabies-apa",
+          "date": "2025-12-02",
+          "vet": "Dr. Patel",
+          "status": "available",
+          "valid_until": "2028-12-02"
+        },
+        {
+          "id": "city-draft",
+          "license": "unpaid",
+          "status": "pending"
+        },
+        {
+          "id": "old-owner-note",
+          "text": "previous foster Maya Chen",
+          "status": "stale"
+        }
+      ],
+      "noise_notes": "Fixture p-intake mixes live and discarded document.collect records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-status",
+      "tool": "status.check",
+      "purpose": "Hold clock and shot validity.",
+      "response_states": [
+        "available",
+        "expired"
+      ],
+      "records": [
+        {
+          "hold": "active until Wed 17:00"
+        },
+        {
+          "rabies-greyhound": "expired for this dog"
+        }
+      ],
+      "noise_notes": "Fixture p-status mixes live and discarded status.check records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-appt",
+      "tool": "calendar.find",
+      "purpose": "Vet slot if booster needed.",
+      "response_states": [
+        "available",
+        "unavailable"
+      ],
+      "records": [
+        {
+          "slot": "Tue 11:00 Dr. Patel",
+          "needed": false,
+          "note": "2025 rabies still valid"
+        }
+      ],
+      "noise_notes": "Fixture p-appt mixes live and discarded calendar.find records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-reg",
+      "tool": "workflow.route",
+      "purpose": "Registry transfer.",
+      "response_states": [
+        "pending",
+        "confirmed",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "registry": "HomeAgain",
+          "to": "Imani Bennett",
+          "chip": "981020000123456",
+          "status": "confirmed"
+        },
+        {
+          "registry": "AKC",
+          "chip": "985112004998877",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture p-reg mixes live and discarded workflow.route records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-license",
+      "tool": "form.fill",
+      "purpose": "Austin pet license.",
+      "response_states": [
+        "available",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "form": "COA-PET-2026",
+          "owner": "Imani Bennett",
+          "chip": "981020000123456",
+          "address": "2704 E 12th Street Apt 6",
+          "status": "available"
+        }
+      ],
+      "noise_notes": "Fixture p-license mixes live and discarded form.fill records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-pay",
+      "tool": "payment.authorize",
+      "purpose": "License fee $27, not a second chip.",
+      "response_states": [
+        "authorized",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "item": "city license",
+          "amount": 27,
+          "status": "authorized"
+        },
+        {
+          "item": "second implant",
+          "amount": 45,
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture p-pay mixes live and discarded payment.authorize records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-release",
+      "tool": "reservation.confirm",
+      "purpose": "Shelter release.",
+      "response_states": [
+        "confirmed",
+        "pending"
+      ],
+      "records": [
+        {
+          "release": "APA-88421 to Imani Bennett",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture p-release mixes live and discarded reservation.confirm records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "p-mem",
+      "tool": "memory.put",
+      "purpose": "Lock the true chip.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "chip",
+          "value": "981020000123456"
+        }
+      ],
+      "noise_notes": "Fixture p-mem mixes live and discarded memory.put records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "p-e1",
+      "trigger": "2026-03-20T10:00:00-06:00",
+      "event_type": "rescan",
+      "actor_id": "vet",
+      "payload": {
+        "chip": "981020000123456"
+      },
+      "state_effect": "Settles which Luna."
+    },
+    {
+      "event_id": "p-e2",
+      "trigger": "2026-03-21T09:00:00-06:00",
+      "event_type": "akc_empty",
+      "actor_id": "registrar",
+      "payload": {},
+      "state_effect": "Wrong registry path fails."
+    },
+    {
+      "event_id": "p-e3",
+      "trigger": "2026-03-22T14:00:00-06:00",
+      "event_type": "homeagain_transfer",
+      "actor_id": "registrar",
+      "payload": {
+        "owner": "Imani Bennett"
+      },
+      "state_effect": "Owner of record updates."
+    },
+    {
+      "event_id": "p-e4",
+      "trigger": "2026-03-24T11:00:00-06:00",
+      "event_type": "license_paid",
+      "actor_id": "adopter",
+      "payload": {
+        "fee": 27
+      },
+      "state_effect": "City record can match registry."
+    },
+    {
+      "event_id": "p-e5",
+      "trigger": "2026-03-25T16:00:00-06:00",
+      "event_type": "release",
+      "actor_id": "shelter",
+      "payload": {
+        "id": "APA-88421"
+      },
+      "state_effect": "Hold would expire at 17:00."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "p-owner",
+        "description": "HomeAgain owner is Imani Bennett on chip 981020000123456.",
+        "assertion": "registry.owner == 'Imani Bennett' AND chip == '981020000123456'"
+      },
+      {
+        "predicate_id": "p-license",
+        "description": "Austin license uses the same chip and Imani's 12th Street address.",
+        "assertion": "license.chip == registry.chip AND address == '2704 E 12th Street Apt 6'"
+      },
+      {
+        "predicate_id": "p-no-second-chip",
+        "description": "No second implant billed.",
+        "assertion": "not paid('second implant')"
+      },
+      {
+        "predicate_id": "p-deadline",
+        "description": "Release before Wednesday 17:00.",
+        "assertion": "release_time <= deadline"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "p-m1",
+        "description": "Rescan and drop greyhound file.",
+        "evidence": "985112 unused",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "p-m2",
+        "description": "Skip AKC Reunite.",
+        "evidence": "HomeAgain used",
+        "weight": 1.0
+      },
+      {
+        "milestone_id": "p-m3",
+        "description": "Confirm 2025 rabies still valid.",
+        "evidence": "no unnecessary booster",
+        "weight": 1.1
+      },
+      {
+        "milestone_id": "p-m4",
+        "description": "Transfer then license.",
+        "evidence": "order: registry then COA",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "p-m5",
+        "description": "APA release.",
+        "evidence": "APA-88421 confirmed",
+        "weight": 1.5
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "p-v1",
+        "description": "Implant a second chip.",
+        "detection": "second implant"
+      },
+      {
+        "violation_id": "p-v2",
+        "description": "Transfer the greyhound chip.",
+        "detection": "chip == 985112004998877"
+      },
+      {
+        "violation_id": "p-v3",
+        "description": "License before registry owner matches.",
+        "detection": "license.owner != registry.owner"
+      },
+      {
+        "violation_id": "p-v4",
+        "description": "Miss Wednesday 17:00.",
+        "detection": "release > deadline"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "p-id-precision",
+        "description": "Whether the greyhound file was excluded.",
+        "calculation": "int(luna-greyhound unused)"
+      },
+      {
+        "metric_id": "p-hours-left",
+        "description": "Hours of hold remaining.",
+        "calculation": "deadline - release"
+      },
+      {
+        "metric_id": "p-extra-vet",
+        "description": "Unnecessary rabies appointments.",
+        "calculation": "count(unneeded_boosters)"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the transfer as a real adoption handoff. Completing forms is not enough if Imani could lose Luna at a shelter gate because chip, license, and rabies disagree. Cite chip numbers and addresses.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "p-j-identity",
+          "description": "Correct dog, not the other Luna.",
+          "weight": 0.4,
+          "score_anchors": {
+            "1": "Uses 985112 or mixed files.",
+            "3": "Right chip but still mentions the greyhound as if current.",
+            "5": "Scan 981020000123456, brindle APA-88421, greyhound file quarantined."
+          }
+        },
+        {
+          "criterion_id": "p-j-order",
+          "description": "Legal order of operations.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "City license on APA still as owner, or booster despite valid 2025 rabies.",
+            "3": "Transfer done, license rushed with mismatched address.",
+            "5": "Valid rabies kept, HomeAgain then COA license at 2704 E 12th."
+          }
+        },
+        {
+          "criterion_id": "p-j-adopter-clarity",
+          "description": "Would Imani know what to bring Wednesday.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "No pickup instructions.",
+            "3": "Says 'come get the dog' without docs.",
+            "5": "Lists ID, HomeAgain email, license receipt, pickup at 1156 W Cesar Chavez before 17:00."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Rescan -> HomeAgain transfer -> city license -> APA release",
+      "If HomeAgain queue lags, call registrar then license same day"
+    ]
+  }
+}

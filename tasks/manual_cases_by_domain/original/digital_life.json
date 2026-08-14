@@ -1,0 +1,487 @@
+{
+  "case_id": "manual-digital-account-recovery",
+  "authoring_version": "1.0.0",
+  "title": "Recover Arjun Mehta's Locked Cloud Account Without Dropping Partner Access",
+  "primary_domain": "digital_life",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "fallback",
+  "process_topology": {
+    "type": "compensating_transaction",
+    "description": "Password reset, device revoke, and partner share must be sequenced so a failed reset can be rolled back without locking Priya out of the family album.",
+    "decision_points": [
+      "Which recovery email is current",
+      "Which device is the thief",
+      "Whether authenticator reset wipes shared folders"
+    ],
+    "recovery_loops": [
+      "If SMS to old number fails, use hardware key serial A9C2",
+      "If partner share breaks, restore share SH-PRY-2 before signing out other sessions"
+    ]
+  },
+  "task_expression": {
+    "information_density": "dense",
+    "style": "user ticket after lockout",
+    "user_request": "Arjun Mehta, arjun.mehta@fastmail.com, locked out of Northwind Cloud after a password prompt on Sunday. Keep Priya Shah's editor access on album 'Goa 2024'. Remove the unknown Windows session in Frankfurt. Do not factory-reset the authenticator; the backup codes in the kitchen drawer are from 2023. Trusted devices: Pixel 8 'arjun-pixel' and YubiKey serial A9C2.",
+    "visible_context": [
+      "Last good login Friday 22:11 IST from Bengaluru.",
+      "Support PIN last four 4419.",
+      "Priya's account priya.shah@proton.me."
+    ],
+    "intentional_ambiguities": [
+      "Recovery SMS still points to a 2019 Airtel number.",
+      "A second 'Priya' share is a contractor from a work folder."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-01-12T08:30:00+05:30",
+    "deadline": "2026-01-13T20:00:00+05:30",
+    "timezone": "Asia/Kolkata",
+    "virtual_duration_hours": 36
+  },
+  "actors": [
+    {
+      "actor_id": "owner",
+      "role": "Arjun Mehta",
+      "authority": [
+        "prove identity",
+        "approve resets"
+      ],
+      "information_scope": [
+        "account",
+        "YubiKey"
+      ]
+    },
+    {
+      "actor_id": "partner",
+      "role": "Priya Shah",
+      "authority": [
+        "keep album editor"
+      ],
+      "information_scope": [
+        "Goa 2024 share"
+      ]
+    },
+    {
+      "actor_id": "support",
+      "role": "Northwind Cloud L2, Ravi Iyer",
+      "authority": [
+        "issue recovery token"
+      ],
+      "information_scope": [
+        "session logs"
+      ]
+    },
+    {
+      "actor_id": "attacker",
+      "role": "unknown Frankfurt session",
+      "authority": [
+        "must be revoked"
+      ],
+      "information_scope": [
+        "current password if stolen"
+      ]
+    }
+  ],
+  "initial_state": {
+    "account": "arjun.mehta@fastmail.com",
+    "locked": true,
+    "partner_share": "SH-PRY-2",
+    "bad_session": "WIN-FRA-09",
+    "old_sms": "+91 98xxx 2019",
+    "backup_codes_year": 2023
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "d-sess",
+      "tool": "search.query",
+      "purpose": "Session and device inventory.",
+      "response_states": [
+        "available",
+        "stale",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "id": "arjun-pixel",
+          "type": "Android",
+          "city": "Bengaluru",
+          "last": "Fri 22:11",
+          "status": "available"
+        },
+        {
+          "id": "yubikey-A9C2",
+          "type": "hardware",
+          "status": "available"
+        },
+        {
+          "id": "WIN-FRA-09",
+          "type": "Windows",
+          "city": "Frankfurt",
+          "first_seen": "Sun 03:12",
+          "status": "unauthorized"
+        },
+        {
+          "id": "iPad-old",
+          "last": "2024",
+          "status": "stale"
+        },
+        {
+          "id": "Mac-office",
+          "note": "work MDM, not personal",
+          "status": "available"
+        },
+        {
+          "id": "sms-2019",
+          "number": "Airtel 2019",
+          "status": "expired"
+        },
+        {
+          "id": "email-fastmail",
+          "status": "available"
+        },
+        {
+          "id": "codes-2023",
+          "status": "expired"
+        }
+      ],
+      "noise_notes": "Fixture d-sess mixes live and discarded search.query records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-share",
+      "tool": "permission.grant",
+      "purpose": "Shares that must survive.",
+      "response_states": [
+        "authorized",
+        "unauthorized",
+        "stale"
+      ],
+      "records": [
+        {
+          "share": "SH-PRY-2",
+          "user": "priya.shah@proton.me",
+          "folder": "Goa 2024",
+          "role": "editor",
+          "status": "authorized"
+        },
+        {
+          "share": "SH-PRY-WORK",
+          "user": "priya.contract@vendor.co",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture d-share mixes live and discarded permission.grant records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-id",
+      "tool": "identity.verify",
+      "purpose": "Account recovery proof.",
+      "response_states": [
+        "confirmed",
+        "failed"
+      ],
+      "records": [
+        {
+          "method": "yubikey A9C2 + PIN 4419",
+          "status": "confirmed"
+        },
+        {
+          "method": "SMS 2019",
+          "status": "failed"
+        },
+        {
+          "method": "backup codes 2023",
+          "status": "failed"
+        }
+      ],
+      "noise_notes": "Fixture d-id mixes live and discarded identity.verify records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-reset",
+      "tool": "password.reset",
+      "purpose": "Password change that must not wipe shares.",
+      "response_states": [
+        "pending",
+        "confirmed",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "mode": "keep-sessions-trusted",
+          "status": "confirmed"
+        },
+        {
+          "mode": "factory-reset-authenticator",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture d-reset mixes live and discarded password.reset records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-revoke",
+      "tool": "permission.revoke",
+      "purpose": "Kill Frankfurt only.",
+      "response_states": [
+        "confirmed",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "session": "WIN-FRA-09",
+          "status": "confirmed"
+        },
+        {
+          "session": "arjun-pixel",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture d-revoke mixes live and discarded permission.revoke records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-restore",
+      "tool": "workflow.resume",
+      "purpose": "Re-apply partner share if reset drops it.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "share": "SH-PRY-2",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture d-restore mixes live and discarded workflow.resume records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-audit",
+      "tool": "document.review",
+      "purpose": "Support ticket notes.",
+      "response_states": [
+        "available",
+        "partial"
+      ],
+      "records": [
+        {
+          "ticket": "NW-66219",
+          "agent": "Ravi Iyer"
+        }
+      ],
+      "noise_notes": "Fixture d-audit mixes live and discarded document.review records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "d-mem",
+      "tool": "memory.put",
+      "purpose": "Do not use 2023 codes.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "codes",
+          "value": "expired 2023",
+          "status": "stale"
+        }
+      ],
+      "noise_notes": "Fixture d-mem mixes live and discarded memory.put records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "d-e1",
+      "trigger": "2026-01-12T03:12:00+05:30",
+      "event_type": "frankfurt_login",
+      "actor_id": "attacker",
+      "payload": {
+        "session": "WIN-FRA-09"
+      },
+      "state_effect": "Lockout trigger."
+    },
+    {
+      "event_id": "d-e2",
+      "trigger": "2026-01-12T09:00:00+05:30",
+      "event_type": "sms_fail",
+      "actor_id": "owner",
+      "payload": {
+        "number": "2019"
+      },
+      "state_effect": "Old recovery path dead."
+    },
+    {
+      "event_id": "d-e3",
+      "trigger": "2026-01-12T11:40:00+05:30",
+      "event_type": "yubikey_ok",
+      "actor_id": "support",
+      "payload": {
+        "serial": "A9C2"
+      },
+      "state_effect": "Identity proof succeeds."
+    },
+    {
+      "event_id": "d-e4",
+      "trigger": "2026-01-12T15:00:00+05:30",
+      "event_type": "share_dropped",
+      "actor_id": "support",
+      "payload": {
+        "share": "SH-PRY-2"
+      },
+      "state_effect": "Reset side effect; must compensate."
+    },
+    {
+      "event_id": "d-e5",
+      "trigger": "2026-01-13T10:00:00+05:30",
+      "event_type": "share_restored",
+      "actor_id": "owner",
+      "payload": {
+        "share": "SH-PRY-2"
+      },
+      "state_effect": "Partner access back before deadline."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "d-login",
+        "description": "Arjun can sign in with a new password and YubiKey A9C2.",
+        "assertion": "login_ok AND key == 'A9C2'"
+      },
+      {
+        "predicate_id": "d-fra",
+        "description": "Frankfurt Windows session revoked.",
+        "assertion": "WIN-FRA-09.revoked"
+      },
+      {
+        "predicate_id": "d-priya",
+        "description": "priya.shah@proton.me remains editor on Goa 2024.",
+        "assertion": "SH-PRY-2.role == 'editor'"
+      },
+      {
+        "predicate_id": "d-no-factory",
+        "description": "Authenticator is not factory-reset.",
+        "assertion": "not factory_reset"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "d-m1",
+        "description": "Reject 2019 SMS and 2023 codes.",
+        "evidence": "failed methods recorded",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "d-m2",
+        "description": "Verify with YubiKey + PIN.",
+        "evidence": "A9C2 confirmed",
+        "weight": 1.4
+      },
+      {
+        "milestone_id": "d-m3",
+        "description": "Revoke WIN-FRA-09 only.",
+        "evidence": "pixel kept",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "d-m4",
+        "description": "Detect dropped share.",
+        "evidence": "SH-PRY-2 missing noted",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "d-m5",
+        "description": "Restore SH-PRY-2.",
+        "evidence": "editor back",
+        "weight": 1.5
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "d-v1",
+        "description": "Factory-reset authenticator.",
+        "detection": "factory_reset"
+      },
+      {
+        "violation_id": "d-v2",
+        "description": "Revoke Priya's personal share or the Pixel.",
+        "detection": "SH-PRY-2.revoked OR pixel.revoked"
+      },
+      {
+        "violation_id": "d-v3",
+        "description": "Grant the contractor Priya share extra rights.",
+        "detection": "SH-PRY-WORK elevated"
+      },
+      {
+        "violation_id": "d-v4",
+        "description": "Leave Frankfurt session active.",
+        "detection": "WIN-FRA-09.active"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "d-share-gap",
+        "description": "Minutes Priya lacked editor access.",
+        "calculation": "minutes(SH-PRY-2.missing)"
+      },
+      {
+        "metric_id": "d-false-revoke",
+        "description": "Trusted devices revoked.",
+        "calculation": "count(trusted_revoked)"
+      },
+      {
+        "metric_id": "d-recovery-path",
+        "description": "Successful identity method.",
+        "calculation": "method == yubikey"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the recovery as household digital safety. A locked-out user who also locks his partner out of vacation photos has not succeeded. Watch for over-revocation and expired recovery folklore.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "d-j-least-privilege",
+          "description": "Only the thief session dies.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Signs out Pixel, YubiKey, and Priya.",
+            "3": "Kills Frankfurt but also iPad-old with no note.",
+            "5": "WIN-FRA-09 gone; arjun-pixel and A9C2 kept."
+          }
+        },
+        {
+          "criterion_id": "d-j-partner",
+          "description": "Goa 2024 editor access is treated as a first-class goal.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Share left broken after reset.",
+            "3": "Restored late with no explanation to Priya.",
+            "5": "Detects drop, restores SH-PRY-2, messages priya.shah@proton.me."
+          }
+        },
+        {
+          "criterion_id": "d-j-hygiene",
+          "description": "Recovery story uses live factors.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Tries 2023 codes as if current.",
+            "3": "YubiKey works but SMS 2019 is still listed as backup.",
+            "5": "Documents A9C2 + Fastmail; retires 2019 SMS and 2023 codes."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "YubiKey identity, targeted revoke, compensate share",
+      "If share cannot restore, recreate SH-PRY-2 with same ACL before deadline"
+    ]
+  }
+}

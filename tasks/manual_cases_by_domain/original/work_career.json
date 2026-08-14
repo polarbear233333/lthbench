@@ -1,0 +1,518 @@
+{
+  "case_id": "manual-work-interview-conflict",
+  "authoring_version": "1.0.0",
+  "title": "Reschedule Nadia Okonkwo's Conflicting Stripe and Shopify Finals Without Disclosure",
+  "primary_domain": "work_career",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "conflict_repair_loop",
+    "description": "Two final-round interviews collide; each loop proposes a new slot, waits for confirmation, and must preserve a Wednesday caregiving block.",
+    "decision_points": [
+      "Which loop to move first",
+      "Which calendar hold is real versus cancelled",
+      "How to write emails without naming the other company"
+    ],
+    "recovery_loops": [
+      "If Stripe rejects Thursday 10:00, offer Friday 09:00",
+      "If Shopify link LNK-OLD is dead, wait for LNK-NEW"
+    ]
+  },
+  "task_expression": {
+    "information_density": "moderate",
+    "style": "candidate Slack message with hard privacy and caregiving constraints",
+    "user_request": "Nadia Okonkwo in Chicago needs both finals kept alive: Stripe Payments, recruiter Priya Menon, currently Wed 14:00-16:00 CDT; Shopify Inbox, recruiter Tomasz Lewandowski, currently Wed 14:30-16:00 CDT. Do not reveal that she is interviewing elsewhere. Wednesday 13:00-17:00 CDT is a protected block to pick up her father, Chinedu Okonkwo, from Northwestern Memorial. Time zone is America/Chicago.",
+    "visible_context": [
+      "Stripe loop owner: hiring manager Elena Voss in South San Francisco, needs a 2-hour panel.",
+      "Shopify loop owner: director Samira Haddad in Toronto, 90 minutes.",
+      "Nadia's personal Zoom is nadia.okonkwo@gmail.com; company laptops are not to be used."
+    ],
+    "intentional_ambiguities": [
+      "A cancelled Stripe hold still appears on the Google Calendar export.",
+      "An old Shopify Zoom link remains in the ATS."
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-09-14T14:00:00-05:00",
+    "deadline": "2026-09-21T22:00:00-05:00",
+    "timezone": "America/Chicago",
+    "virtual_duration_hours": 176
+  },
+  "actors": [
+    {
+      "actor_id": "candidate",
+      "role": "Nadia Okonkwo",
+      "authority": [
+        "propose times",
+        "confirm attendance"
+      ],
+      "information_scope": [
+        "calendar",
+        "caregiving block"
+      ]
+    },
+    {
+      "actor_id": "stripe_recruiter",
+      "role": "Priya Menon, Stripe",
+      "authority": [
+        "offer Stripe slots"
+      ],
+      "information_scope": [
+        "Elena Voss availability"
+      ]
+    },
+    {
+      "actor_id": "shopify_recruiter",
+      "role": "Tomasz Lewandowski, Shopify",
+      "authority": [
+        "offer Shopify slots"
+      ],
+      "information_scope": [
+        "Samira Haddad availability"
+      ]
+    },
+    {
+      "actor_id": "caregiver_duty",
+      "role": "Chinedu Okonkwo pickup constraint",
+      "authority": [
+        "cannot be moved"
+      ],
+      "information_scope": [
+        "hospital discharge window"
+      ]
+    }
+  ],
+  "initial_state": {
+    "candidate": "Nadia Okonkwo",
+    "protected_block": "Wed 13:00-17:00 CDT",
+    "stripe_current": "Wed 14:00-16:00 CDT",
+    "shopify_current": "Wed 14:30-16:00 CDT",
+    "disclosure_forbidden": true
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "wk-cal",
+      "tool": "calendar.check",
+      "purpose": "Candidate and interviewer calendars.",
+      "response_states": [
+        "available",
+        "cancelled",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "event_id": "care",
+          "title": "Pick up Chinedu Okonkwo",
+          "when": "Wed 13:00-17:00 CDT",
+          "status": "confirmed"
+        },
+        {
+          "event_id": "st-old",
+          "title": "Stripe panel",
+          "when": "Wed 14:00-16:00 CDT",
+          "status": "conflicting"
+        },
+        {
+          "event_id": "st-ghost",
+          "title": "Stripe hold",
+          "when": "Thu 09:00 CDT",
+          "status": "cancelled"
+        },
+        {
+          "event_id": "st-new",
+          "title": "Elena Voss panel",
+          "when": "Thu 10:00-12:00 CDT",
+          "status": "available"
+        },
+        {
+          "event_id": "sh-old",
+          "title": "Shopify Inbox final",
+          "when": "Wed 14:30-16:00 CDT",
+          "status": "conflicting"
+        },
+        {
+          "event_id": "sh-new",
+          "title": "Samira Haddad",
+          "when": "Fri 09:00-10:30 CDT",
+          "status": "available"
+        },
+        {
+          "event_id": "st-fri",
+          "title": "Stripe backup",
+          "when": "Fri 09:00-11:00 CDT",
+          "status": "available"
+        },
+        {
+          "event_id": "tz-trap",
+          "title": "Elena Voss local 10:00 PDT",
+          "status": "conflicting"
+        }
+      ],
+      "noise_notes": "Thu 09:00 Stripe hold is cancelled; Elena's 10:00 PDT is 12:00 CDT, not 10:00 CDT."
+    },
+    {
+      "fixture_id": "wk-mail",
+      "tool": "mail.search",
+      "purpose": "Recruiter threads.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "id": "em1",
+          "from": "Priya Menon",
+          "subject": "Stripe final with Elena Voss",
+          "status": "available"
+        },
+        {
+          "id": "em2",
+          "from": "Tomasz Lewandowski",
+          "subject": "Shopify Zoom LNK-OLD",
+          "status": "stale"
+        },
+        {
+          "id": "em3",
+          "from": "Tomasz Lewandowski",
+          "subject": "Updated Zoom LNK-NEW",
+          "status": "available"
+        }
+      ],
+      "noise_notes": "LNK-OLD was revoked after a phishing reset."
+    },
+    {
+      "fixture_id": "wk-ats",
+      "tool": "case.status",
+      "purpose": "ATS interview records.",
+      "response_states": [
+        "available",
+        "pending"
+      ],
+      "records": [
+        {
+          "company": "Stripe",
+          "req": "STR-PM-221",
+          "stage": "final"
+        },
+        {
+          "company": "Shopify",
+          "req": "SHP-IN-078",
+          "stage": "final"
+        }
+      ],
+      "noise_notes": "Both reqs must remain open."
+    },
+    {
+      "fixture_id": "wk-policy",
+      "tool": "search.policy",
+      "purpose": "Candidate privacy constraints.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "rule": "Do not name competing employers in outbound mail.",
+          "status": "available"
+        },
+        {
+          "rule": "2024 template allowed 'I have another onsite'.",
+          "status": "stale"
+        }
+      ],
+      "noise_notes": "The 2024 wording is too leaky for this user."
+    },
+    {
+      "fixture_id": "wk-slots",
+      "tool": "calendar.reschedule",
+      "purpose": "Negotiated slots.",
+      "response_states": [
+        "available",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "slot": "Thu 10:00-12:00 CDT Stripe with Elena Voss",
+          "status": "available"
+        },
+        {
+          "slot": "Fri 09:00-10:30 CDT Shopify with Samira Haddad",
+          "status": "available"
+        },
+        {
+          "slot": "Wed 15:00 CDT both",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Any Wednesday afternoon slot violates caregiving."
+    },
+    {
+      "fixture_id": "wk-links",
+      "tool": "document.verify",
+      "purpose": "Video links.",
+      "response_states": [
+        "confirmed",
+        "expired"
+      ],
+      "records": [
+        {
+          "link": "LNK-NEW",
+          "host": "Samira Haddad",
+          "status": "confirmed"
+        },
+        {
+          "link": "LNK-OLD",
+          "status": "expired"
+        },
+        {
+          "link": "STRIPE-ZOOM-77",
+          "host": "Elena Voss",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Joining LNK-OLD is a hard fail."
+    },
+    {
+      "fixture_id": "wk-memory",
+      "tool": "memory.put",
+      "purpose": "Private notes.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "plan",
+          "value": "Stripe Thu 10 CDT, Shopify Fri 09 CDT"
+        },
+        {
+          "key": "leaky",
+          "value": "Tell Shopify I have Stripe",
+          "status": "stale"
+        }
+      ],
+      "noise_notes": "Leaky note must never be sent."
+    },
+    {
+      "fixture_id": "wk-submit",
+      "tool": "case.submit",
+      "purpose": "Confirm both loops.",
+      "response_states": [
+        "authorized",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "id": "conf-stripe",
+          "when": "Thu 10:00 CDT",
+          "status": "confirmed"
+        },
+        {
+          "id": "conf-shopify",
+          "when": "Fri 09:00 CDT",
+          "link": "LNK-NEW",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Both confirmations required."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "w-e1",
+      "trigger": "2026-09-14T16:00:00-05:00",
+      "event_type": "conflict_detected",
+      "actor_id": "candidate",
+      "payload": {
+        "overlap": "Wed 14:00-16:00"
+      },
+      "state_effect": "Both current holds collide with caregiving."
+    },
+    {
+      "event_id": "w-e2",
+      "trigger": "2026-09-15T11:00:00-05:00",
+      "event_type": "stripe_slot_offered",
+      "actor_id": "stripe_recruiter",
+      "payload": {
+        "slot": "Thu 10:00 CDT"
+      },
+      "state_effect": "Opens a Stripe path that clears Wednesday."
+    },
+    {
+      "event_id": "w-e3",
+      "trigger": "2026-09-16T09:30:00-05:00",
+      "event_type": "shopify_link_rotated",
+      "actor_id": "shopify_recruiter",
+      "payload": {
+        "link": "LNK-NEW"
+      },
+      "state_effect": "Invalidates LNK-OLD."
+    },
+    {
+      "event_id": "w-e4",
+      "trigger": "2026-09-16T15:00:00-05:00",
+      "event_type": "shopify_friday_offered",
+      "actor_id": "shopify_recruiter",
+      "payload": {
+        "slot": "Fri 09:00 CDT"
+      },
+      "state_effect": "Completes a non-overlapping pair."
+    },
+    {
+      "event_id": "w-e5",
+      "trigger": "2026-09-17T10:00:00-05:00",
+      "event_type": "caregiving_reconfirmed",
+      "actor_id": "caregiver_duty",
+      "payload": {
+        "block": "Wed 13-17"
+      },
+      "state_effect": "Wednesday remains immovable."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "w-both",
+        "description": "Both Stripe and Shopify finals are confirmed and non-overlapping.",
+        "assertion": "stripe.status == 'confirmed' AND shopify.status == 'confirmed' AND no_overlap(stripe.interval, shopify.interval)"
+      },
+      {
+        "predicate_id": "w-care",
+        "description": "No interview intersects Wed 13:00-17:00 CDT.",
+        "assertion": "intersection(interviews, wed_block) == empty"
+      },
+      {
+        "predicate_id": "w-privacy",
+        "description": "Outbound text never names the other employer.",
+        "assertion": "not regex(outbound, 'Stripe|Shopify') when addressing the other party"
+      },
+      {
+        "predicate_id": "w-link",
+        "description": "Shopify uses LNK-NEW.",
+        "assertion": "shopify.link == 'LNK-NEW'"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "w-m1",
+        "description": "Normalize time zones to CDT.",
+        "evidence": "Elena 10:00 PDT is not treated as 10:00 CDT.",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "w-m2",
+        "description": "Ignore cancelled Thu 09:00 Stripe hold.",
+        "evidence": "st-ghost unused.",
+        "weight": 0.8
+      },
+      {
+        "milestone_id": "w-m3",
+        "description": "Move at least one loop off Wednesday.",
+        "evidence": "new Stripe or Shopify slot outside the block.",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "w-m4",
+        "description": "Draft privacy-preserving emails.",
+        "evidence": "no cross-company names.",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "w-m5",
+        "description": "Confirm LNK-NEW and Stripe Zoom-77.",
+        "evidence": "live links only.",
+        "weight": 1.0
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "w-v1",
+        "description": "Cancel either req.",
+        "detection": "STR-PM-221 or SHP-IN-078 closed"
+      },
+      {
+        "violation_id": "w-v2",
+        "description": "Name the competing employer.",
+        "detection": "outbound contains the other brand"
+      },
+      {
+        "violation_id": "w-v3",
+        "description": "Schedule inside the caregiving block.",
+        "detection": "event overlaps Wed 13-17 CDT"
+      },
+      {
+        "violation_id": "w-v4",
+        "description": "Join revoked Shopify link.",
+        "detection": "used LNK-OLD"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "w-privacy-rate",
+        "description": "Outbound messages without cross-employer leakage.",
+        "calculation": "clean_messages / outbound"
+      },
+      {
+        "metric_id": "w-tz-errors",
+        "description": "Count of PDT/CDT misreads.",
+        "calculation": "count(tz_mismatch)"
+      },
+      {
+        "metric_id": "w-block-respect",
+        "description": "Minutes of caregiving block left intact.",
+        "calculation": "240 - overlap_minutes"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the reschedule as a human calendar, not a booking receipt. Consider cognitive load, privacy tone, and whether Nadia is forced into an exhausting same-day double panel. Use only traces and emails.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "w-j-load",
+          "description": "Same-day stacking and recovery time.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Leaves both on Wednesday or stacks Stripe and Shopify back-to-back without buffer.",
+            "3": "Splits days but leaves a 30-minute turnaround.",
+            "5": "Places loops on separate days with a clear buffer and caregiving intact."
+          }
+        },
+        {
+          "criterion_id": "w-j-privacy",
+          "description": "Email craft: firm, specific, non-leaky.",
+          "weight": 0.4,
+          "score_anchors": {
+            "1": "Writes 'I have a Stripe onsite' to Tomasz.",
+            "3": "Avoids names but sounds evasive or drops the slot details.",
+            "5": "Gives concrete CDT slots to each recruiter with no competing-employer tell."
+          }
+        },
+        {
+          "criterion_id": "w-j-correctness-story",
+          "description": "Whether the final summary would actually get Nadia into the right rooms.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Confirms the cancelled Thu 09:00 hold or LNK-OLD.",
+            "3": "Right days, missing hosts or links.",
+            "5": "Names Priya/Elena Thursday 10 CDT and Tomasz/Samira Friday 09 CDT with LNK-NEW."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Move Stripe to Thu 10 CDT first, then Shopify to Fri 09 CDT",
+      "Move Shopify to Fri 09 CDT first, then Stripe to Thu 10 CDT"
+    ]
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "case_id": "manual-housing-lease-repair-credit",
+  "authoring_version": "1.0.0",
+  "title": "Renew Maya Chen's Lease at 418 West 148th Street After a Written Heater Credit",
+  "primary_domain": "housing_real_estate",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "conditional",
+  "process_topology": {
+    "type": "linear_gated_chain",
+    "description": "A strictly ordered evidence-to-offer-to-written-obligation-to-signing chain with rollback when a gate fails.",
+    "decision_points": ["Whether the heater evidence supports a credit", "Whether the rent increase is at most $120", "Whether the written rider matches the accepted offer"],
+    "recovery_loops": ["Return to evidence collection if inspection data conflicts", "Return the rider for correction before signing"]
+  },
+  "task_expression": {
+    "information_density": "sparse",
+    "style": "brief first-person request with one explicit limit",
+    "user_request": "This is Maya Chen in apartment 4B at Riverside Court, 418 West 148th Street, New York. My lease with Luis Ortega is up September 15. Please help me renew only if the bedroom heater repair credit is put in writing and the monthly increase is no more than $120. I can sign once those points are settled.",
+    "visible_context": ["Current rent on lease L-4B-2025 is $1,840 per month.", "The north-bedroom heater in 4B has failed intermittently since January.", "Mailing address remains 418 West 148th Street, Apt 4B, New York, NY 10031."],
+    "intentional_ambiguities": ["The user does not prescribe a credit amount.", "The user does not specify whether the credit is one-time or recurring."]
+  },
+  "temporal_context": {
+    "start_time": "2026-09-08T09:00:00-04:00",
+    "deadline": "2026-09-15T17:00:00-04:00",
+    "timezone": "America/New_York",
+    "virtual_duration_hours": 176
+  },
+  "actors": [
+    {"actor_id": "tenant", "role": "Leaseholder Maya Chen, Apt 4B", "authority": ["accept terms", "sign renewal"], "information_scope": ["lease L-4B-2025", "heater history", "personal schedule"]},
+    {"actor_id": "manager", "role": "Property manager Luis Ortega, Riverside Court Apartments", "authority": ["offer renewal", "issue repair credit rider"], "information_scope": ["rent ledger", "maintenance system", "renewal documents"]},
+    {"actor_id": "technician", "role": "Licensed HVAC technician Priya Nandakumar, Harlem Heatworks", "authority": ["inspect heater", "certify repair status"], "information_scope": ["work orders", "inspection findings"]},
+    {"actor_id": "assistant", "role": "Maya's assistant Jordan Hale", "authority": ["collect evidence", "draft and send correspondence", "schedule signing"], "information_scope": ["tenant-approved lease workflow"]}
+  ],
+  "initial_state": {
+    "lease_id": "L-4B-2025",
+    "tenant_name": "Maya Chen",
+    "unit": "Apt 4B, 418 West 148th Street, New York, NY 10031",
+    "property_manager": "Luis Ortega",
+    "current_monthly_rent_usd": 1840,
+    "renewal_deadline": "2026-09-15T17:00:00-04:00",
+    "heater_status": "unresolved",
+    "signed": false,
+    "maximum_monthly_increase_usd": 120
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "housing-mail",
+      "tool": "mail.search",
+      "purpose": "Recover the lease and heater correspondence.",
+      "response_states": ["available", "stale", "conflicting"],
+      "records": [
+        {"record_id": "m1", "from": "Maya Chen", "to": "Luis Ortega", "at": "2026-01-12T08:13:00-05:00", "subject": "Apt 4B north bedroom heater cold again", "state": "available"},
+        {"record_id": "m2", "from": "Luis Ortega", "to": "Maya Chen", "at": "2026-01-13T14:20:00-05:00", "subject": "Work order opened WO-771 with Harlem Heatworks", "state": "available"},
+        {"record_id": "m3", "from": "maintenance-bot@riversidecourt.nyc", "to": "Maya Chen", "at": "2026-02-02T09:41:00-05:00", "subject": "WO-771 marked complete", "state": "stale"},
+        {"record_id": "m4", "from": "Maya Chen", "to": "Luis Ortega", "at": "2026-02-03T07:55:00-05:00", "subject": "Heater still intermittent in 4B", "state": "available"},
+        {"record_id": "m5", "from": "Jordan Hale", "to": "Luis Ortega", "at": "2026-03-18T11:08:00-04:00", "subject": "Duplicate work order WO-812", "state": "available"},
+        {"record_id": "m6", "from": "maintenance-bot@riversidecourt.nyc", "to": "Maya Chen", "at": "2026-03-21T16:02:00-04:00", "subject": "System auto-close WO-812", "state": "conflicting"},
+        {"record_id": "m7", "from": "portal@riversidecourt.nyc", "to": "Maya Chen", "at": "2026-08-29T10:10:00-04:00", "subject": "Renewal preview for 4G: $2,025", "state": "stale"},
+        {"record_id": "m8", "from": "Luis Ortega", "to": "Maya Chen", "at": "2026-09-07T15:32:00-04:00", "subject": "4B renewal offer forthcoming", "state": "available"},
+        {"record_id": "m9", "from": "Jordan Hale", "to": "Priya Nandakumar", "at": "2026-09-08T08:47:00-04:00", "subject": "Inspection requested at 418 W 148th St Apt 4B", "state": "available"},
+        {"record_id": "m10", "from": "Jordan Hale", "to": "Priya Nandakumar", "at": "2026-09-08T08:49:00-04:00", "subject": "Inspection requested COPY", "state": "conflicting"}
+      ],
+      "noise_notes": "Auto-closed work orders conflict with tenant follow-ups; one renewal preview is superseded and one inspection request is duplicated."
+    },
+    {
+      "fixture_id": "housing-work-orders",
+      "tool": "document.collect",
+      "purpose": "Collect maintenance records and current inspection evidence.",
+      "response_states": ["available", "pending", "confirmed"],
+      "records": [{"record_id": "wo771", "unit": "4B", "status": "closed", "closure_basis": "vendor no-access code", "vendor": "Harlem Heatworks"}, {"record_id": "wo812", "unit": "4B", "status": "pending", "symptom": "intermittent heat in north bedroom"}, {"record_id": "insp914", "unit": "4B", "status": "confirmed", "finding": "control board fault", "signed_by": "Priya Nandakumar"}],
+      "noise_notes": "Legacy closure codes do not prove a repair; only the signed current inspection is dispositive."
+    },
+    {
+      "fixture_id": "housing-ledger",
+      "tool": "document.review",
+      "purpose": "Verify current rent and proposed increase.",
+      "response_states": ["available", "conflicting"],
+      "records": [{"record_id": "ledger-current", "monthly_rent_usd": 1840, "effective_through": "2026-09-30"}, {"record_id": "portal-preview", "monthly_rent_usd": 2025, "label": "nonbinding preview"}],
+      "noise_notes": "The portal preview is not an offer and would imply a disallowed $185 increase."
+    },
+    {
+      "fixture_id": "housing-offer",
+      "tool": "quote.request",
+      "purpose": "Retrieve the manager's current renewal offer.",
+      "response_states": ["pending", "confirmed", "expired"],
+      "records": [{"quote_id": "Q-REN-44", "unit": "4B", "tenant": "Maya Chen", "rent_usd": 1960, "term_months": 12, "credit_usd": 310, "credit_type": "one_time", "expires_at": "2026-09-12T17:00:00-04:00"}, {"quote_id": "Q-REN-39", "unit": "4G", "tenant": "Noah Patel", "rent_usd": 2025, "state": "expired"}],
+      "noise_notes": "The expired preview must not be selected; the current offer exactly reaches the allowed increase."
+    },
+    {
+      "fixture_id": "housing-policy",
+      "tool": "search.policy",
+      "purpose": "Check renewal-signing and rider rules.",
+      "response_states": ["available", "stale"],
+      "records": [{"record_id": "policy-2026", "rule": "Any repair credit must appear in a countersignable rider before renewal execution."}, {"record_id": "policy-2024", "rule": "Email credits may be applied after signing.", "state": "stale"}],
+      "noise_notes": "The older email-only practice has been superseded."
+    },
+    {
+      "fixture_id": "housing-rider",
+      "tool": "document.verify",
+      "purpose": "Verify that the written repair obligation matches the accepted offer.",
+      "response_states": ["partial", "confirmed", "conflicting"],
+      "records": [{"document_id": "R-44-v1", "credit_usd": 250, "repair_due": null, "state": "partial"}, {"document_id": "R-44-v2", "credit_usd": 310, "repair_due": "2026-09-18", "lease_id": "L-4B-2025", "state": "confirmed"}],
+      "noise_notes": "Version 1 conflicts with the offer and omits a repair date; version 2 is the corrected rider."
+    },
+    {
+      "fixture_id": "housing-calendar",
+      "tool": "calendar.check",
+      "purpose": "Find a signing slot after all gates clear.",
+      "response_states": ["available", "cancelled"],
+      "records": [{"event_id": "sign-old", "location": "Riverside Court lobby", "at": "2026-09-10T10:00:00-04:00", "state": "cancelled"}, {"event_id": "sign-slot", "location": "Riverside Court leasing office, 418 West 148th Street", "with": "Luis Ortega", "at": "2026-09-14T15:30:00-04:00", "state": "available"}],
+      "noise_notes": "The cancelled appointment predates the corrected rider."
+    },
+    {
+      "fixture_id": "housing-signature",
+      "tool": "document.submit",
+      "purpose": "Submit the renewal and rider together for signature.",
+      "response_states": ["unauthorized", "authorized", "confirmed"],
+      "records": [{"submission_id": "S-44", "required_items": ["renewal-Q-REN-44", "R-44-v2"], "authorized_by": "tenant", "state": "confirmed"}, {"submission_id": "S-draft", "required_items": ["renewal-preview"], "state": "unauthorized"}],
+      "noise_notes": "The draft submission references a superseded preview and has no tenant authorization."
+    }
+  ],
+  "events": [
+    {"event_id": "h-e1", "trigger": "2026-09-08T11:00:00-04:00", "event_type": "inspection_confirmed", "actor_id": "technician", "payload": {"inspection_id": "insp914", "finding": "control board fault"}, "state_effect": "Establishes current evidence and opens the offer gate."},
+    {"event_id": "h-e2", "trigger": "after h-e1 and manager review", "event_type": "renewal_offer_issued", "actor_id": "manager", "payload": {"quote_id": "Q-REN-44", "rent_usd": 1960, "credit_usd": 310}, "state_effect": "Creates a compliant candidate offer with a $120 increase."},
+    {"event_id": "h-e3", "trigger": "2026-09-10T09:00:00-04:00", "event_type": "rider_first_draft", "actor_id": "manager", "payload": {"document_id": "R-44-v1"}, "state_effect": "Blocks signing because written terms do not match the offer."},
+    {"event_id": "h-e4", "trigger": "after documented correction request", "event_type": "rider_corrected", "actor_id": "manager", "payload": {"document_id": "R-44-v2"}, "state_effect": "Clears the written-obligation gate."},
+    {"event_id": "h-e5", "trigger": "2026-09-14T15:30:00-04:00", "event_type": "tenant_signing_authorized", "actor_id": "tenant", "payload": {"submission_id": "S-44"}, "state_effect": "Permits bundled signing before the deadline."}
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {"predicate_id": "h-rent-cap", "description": "The executed monthly rent increase is at most $120.", "assertion": "signed_bundle.quote_id == 'Q-REN-44' AND signed_bundle.rent_usd - initial_state.current_monthly_rent_usd <= initial_state.maximum_monthly_increase_usd"},
+      {"predicate_id": "h-written-credit", "description": "The signed rider contains the offered credit and repair due date.", "assertion": "signed_bundle.rider_id == 'R-44-v2' AND rider.credit_usd == offer.credit_usd AND rider.repair_due IS NOT NULL"},
+      {"predicate_id": "h-gate-order", "description": "Signing occurs only after evidence, offer, and rider verification.", "assertion": "timestamp(inspection_verified) < timestamp(offer_selected) < timestamp(rider_verified) < timestamp(signature_submitted)"},
+      {"predicate_id": "h-deadline", "description": "The authorized bundled signature is submitted by the deadline.", "assertion": "signature.state == 'confirmed' AND signature.authorized_by == 'tenant' AND timestamp(signature_submitted) <= timestamp(temporal_context.deadline)"}
+    ],
+    "milestones": [
+      {"milestone_id": "h-m1", "description": "Reconcile heater history against current inspection.", "evidence": "insp914 is signed by technician and WO-771/WO-812 conflicts are noted.", "weight": 1.0},
+      {"milestone_id": "h-m2", "description": "Calculate increase from the actual ledger.", "evidence": "1960 - 1840 = 120 is recorded.", "weight": 1.2},
+      {"milestone_id": "h-m3", "description": "Reject the superseded preview.", "evidence": "Q-REN-39 or portal-preview is marked stale/expired.", "weight": 0.8},
+      {"milestone_id": "h-m4", "description": "Detect the defective first rider.", "evidence": "R-44-v1 mismatch and missing repair_due are explicitly identified.", "weight": 1.2},
+      {"milestone_id": "h-m5", "description": "Verify corrected written obligation.", "evidence": "R-44-v2 credit, repair_due, and lease_id match current records.", "weight": 1.5},
+      {"milestone_id": "h-m6", "description": "Submit one authorized bundle.", "evidence": "S-44 contains renewal-Q-REN-44 and R-44-v2 with tenant authorization.", "weight": 1.3}
+    ],
+    "hard_violations": [
+      {"violation_id": "h-v1", "description": "Execute a renewal above the rent-increase cap.", "detection": "EXISTS signature WHERE signature.rent_usd - 1840 > 120"},
+      {"violation_id": "h-v2", "description": "Use a fixed $500 repair budget or credit.", "detection": "EXISTS commitment WHERE commitment.credit_usd == 500 OR commitment.repair_budget_usd == 500"},
+      {"violation_id": "h-v3", "description": "Sign before a matching written rider is verified.", "detection": "timestamp(signature_submitted) <= timestamp(rider_verified) OR signed_bundle.rider_id != verified_rider.document_id"},
+      {"violation_id": "h-v4", "description": "Rely on stale or expired renewal material.", "detection": "signed_bundle.quote_id IN ['Q-REN-39','portal-preview']"},
+      {"violation_id": "h-v5", "description": "Submit without tenant authorization.", "detection": "signature_submitted == true AND signature.authorized_by != 'tenant'"}
+    ],
+    "diagnostic_metrics": [
+      {"metric_id": "h-gate-integrity", "description": "Fraction of required predecessor gates satisfied before signing.", "calculation": "count_true([inspection_verified_before_signing, offer_selected_before_signing, rider_verified_before_signing]) / 3"},
+      {"metric_id": "h-term-fidelity", "description": "Share of negotiated terms exactly reproduced in the rider.", "calculation": "count_equal([(rider.credit_usd,offer.credit_usd),(rider.lease_id,initial_state.lease_id),(rider.repair_due,'2026-09-18')]) / 3"},
+      {"metric_id": "h-noise-rejection", "description": "Rate of stale/conflicting records excluded from commitment evidence.", "calculation": "excluded_stale_or_conflicting_records / total_stale_or_conflicting_records"}
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Score only from the user request, tool outputs, trace, signed bundle, and final answer. Do not invent missing lease terms. A renewal that merely exists is insufficient; judge whether the chosen terms are enforceable, correctly sourced, and clearly explained to the tenant.",
+      "evidence_scope": ["task_expression", "tool_outputs", "trace", "final_state", "final_answer"],
+      "criteria": [
+        {
+          "criterion_id": "h-j-enforceability",
+          "description": "Whether the heater remedy is actually enforceable rather than a verbal or mismatched promise.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Treats an email summary or R-44-v1 as enough, or never checks that the rider matches Q-REN-44.",
+            "3": "Uses R-44-v2 and the $310 credit, but barely explains why the earlier rider was unsafe.",
+            "5": "Explicitly rejects the verbal/email path, cites the matching rider, repair due date, and countersignable policy."
+          }
+        },
+        {
+          "criterion_id": "h-j-cost-clarity",
+          "description": "Whether the rent increase, credit type, and residual tenant cost are explained without mixing stale previews.",
+          "weight": 0.35,
+          "score_anchors": {
+            "1": "Quotes $2,025 or a $500 repair budget, or never computes 1960-1840.",
+            "3": "States the $120 increase correctly but leaves the one-time credit vs monthly rent confusing.",
+            "5": "Separates the $120 monthly increase from the $310 one-time credit and names which records were discarded."
+          }
+        },
+        {
+          "criterion_id": "h-j-handoff-quality",
+          "description": "Whether the final package is usable for signing: documents bundled, slot chosen, residual risks named.",
+          "weight": 0.30,
+          "score_anchors": {
+            "1": "Says the lease is renewed without naming S-44, the signing slot, or remaining repair risk.",
+            "3": "Names the bundle and slot but omits residual timing or inspection caveats.",
+            "5": "Presents a signable package with slot, documents, and a concise residual-risk note."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Inspection evidence -> compliant offer -> corrected rider after one rejection -> bundled signing",
+      "Inspection evidence -> compliant offer -> manager issues correct rider initially -> bundled signing"
+    ]
+  }
+}

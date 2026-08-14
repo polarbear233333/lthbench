@@ -1,0 +1,472 @@
+{
+  "case_id": "manual-comms-outage-correction",
+  "authoring_version": "1.0.0",
+  "title": "Correct the 14th Street Water Shutdown Notice Before 06:00 Door Hangs",
+  "primary_domain": "communications",
+  "secondary_domains": [],
+  "difficulty": "hard",
+  "outcome": "normal",
+  "process_topology": {
+    "type": "escalation_ladder",
+    "description": "A wrong building list must be stopped at email, then SMS, then printed door hangs, with a supervisor sign-off if print has already started.",
+    "decision_points": [
+      "Which addresses are actually on the 8-inch main",
+      "Whether bilingual copy is required",
+      "Who can halt the printer at 05:10"
+    ],
+    "recovery_loops": [
+      "If email already sent, issue correction SMS",
+      "If door hangs printed, add supervisor red-banner insert"
+    ]
+  },
+  "task_expression": {
+    "information_density": "moderate",
+    "style": "utility comms desk at 04:40",
+    "user_request": "DC Water crew will shut an 8-inch main at 14th and U NW tomorrow 09:00-15:00. Overnight, the notice list included 1400-1418 14th Street NW and also 1501 U Street, which is on a different valve. Stop the wrong building from getting a shutdown notice. Tenants at The Louis, 1400 14th Street NW, need English and Spanish. Do not tell the whole Shaw neighborhood. Door hangs go out at 06:00 from the Franklin Street yard.",
+    "visible_context": [
+      "Comms lead: Keisha Brown. Crew chief: Malik Thompson. Printer: RapidDoor, 51 Franklin Street NE.",
+      "Spanish reviewer: Elena Soto is off until 08:30."
+    ],
+    "intentional_ambiguities": [
+      "GIS layer still shows 1501 U on the old 2019 main.",
+      "A draft mentions 'all of U Street nightlife.'"
+    ]
+  },
+  "temporal_context": {
+    "start_time": "2026-06-11T04:40:00-04:00",
+    "deadline": "2026-06-11T06:00:00-04:00",
+    "timezone": "America/New_York",
+    "virtual_duration_hours": 1
+  },
+  "actors": [
+    {
+      "actor_id": "comms",
+      "role": "Keisha Brown, DC Water public affairs",
+      "authority": [
+        "halt and correct notice"
+      ],
+      "information_scope": [
+        "address list"
+      ]
+    },
+    {
+      "actor_id": "crew",
+      "role": "Malik Thompson",
+      "authority": [
+        "confirm valve isolation"
+      ],
+      "information_scope": [
+        "main maps"
+      ]
+    },
+    {
+      "actor_id": "printer",
+      "role": "RapidDoor night shift, Omar Haddad",
+      "authority": [
+        "stop or insert banner"
+      ],
+      "information_scope": [
+        "print job JOB-441"
+      ]
+    },
+    {
+      "actor_id": "spanish",
+      "role": "Elena Soto",
+      "authority": [
+        "bilingual review after 08:30"
+      ],
+      "information_scope": [
+        "Spanish copy"
+      ]
+    }
+  ],
+  "initial_state": {
+    "job": "JOB-441",
+    "wrong_address": "1501 U Street NW",
+    "correct_range": "1400-1418 14th Street NW",
+    "door_hang_time": "06:00",
+    "spanish_reviewer_available": "08:30"
+  },
+  "tool_fixtures": [
+    {
+      "fixture_id": "c-list",
+      "tool": "search.query",
+      "purpose": "Building list variants.",
+      "response_states": [
+        "available",
+        "stale",
+        "conflicting"
+      ],
+      "records": [
+        {
+          "id": "gis-2019",
+          "includes": "1501 U St NW",
+          "status": "stale"
+        },
+        {
+          "id": "valve-map-2024",
+          "includes": [
+            "1400 14th",
+            "1408 14th",
+            "1418 14th"
+          ],
+          "excludes": "1501 U",
+          "status": "available"
+        },
+        {
+          "id": "the-louis",
+          "address": "1400 14th Street NW",
+          "units": 42,
+          "spanish_needed": true
+        },
+        {
+          "id": "1410-office",
+          "daytime_only": true
+        },
+        {
+          "id": "shaw-blast-draft",
+          "audience": "all Shaw",
+          "status": "unauthorized"
+        },
+        {
+          "id": "1501U-restaurant",
+          "valve": "east feeder",
+          "status": "conflicting"
+        },
+        {
+          "id": "email-sent-0412",
+          "to": "building-emails",
+          "included_1501": true,
+          "status": "available"
+        },
+        {
+          "id": "sms-queue",
+          "status": "pending"
+        }
+      ],
+      "noise_notes": "Fixture c-list mixes live and discarded search.query records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-msg",
+      "tool": "message.send",
+      "purpose": "Correction channels.",
+      "response_states": [
+        "available",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "channel": "correction-email",
+          "to": "1501 U manager",
+          "body": "ignore prior shutdown notice"
+        },
+        {
+          "channel": "shaw-listserv",
+          "status": "unauthorized"
+        }
+      ],
+      "noise_notes": "Fixture c-msg mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-sms",
+      "tool": "message.send",
+      "purpose": "SMS to affected units only.",
+      "response_states": [
+        "pending",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "segment": "1400-1418 14th",
+          "bilingual": true,
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture c-sms mixes live and discarded message.send records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-print",
+      "tool": "document.submit",
+      "purpose": "Door-hang job control.",
+      "response_states": [
+        "pending",
+        "cancelled",
+        "confirmed"
+      ],
+      "records": [
+        {
+          "job": "JOB-441",
+          "halt": true,
+          "insert": "red banner exclude 1501 U",
+          "status": "confirmed"
+        }
+      ],
+      "noise_notes": "Fixture c-print mixes live and discarded document.submit records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-approve",
+      "tool": "approval.request",
+      "purpose": "Supervisor halt after 05:10.",
+      "response_states": [
+        "pending",
+        "authorized"
+      ],
+      "records": [
+        {
+          "approver": "Keisha Brown",
+          "action": "halt printer",
+          "status": "authorized"
+        }
+      ],
+      "noise_notes": "Fixture c-approve mixes live and discarded approval.request records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-trans",
+      "tool": "document.review",
+      "purpose": "Spanish copy without waiting for Elena if using approved glossary.",
+      "response_states": [
+        "available",
+        "pending"
+      ],
+      "records": [
+        {
+          "glossary": "DC Water ES 2025",
+          "status": "available"
+        },
+        {
+          "elena-review": "after 08:30",
+          "status": "pending"
+        }
+      ],
+      "noise_notes": "Fixture c-trans mixes live and discarded document.review records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-route",
+      "tool": "workflow.route",
+      "purpose": "Who still gets paper.",
+      "response_states": [
+        "available",
+        "unauthorized"
+      ],
+      "records": [
+        {
+          "buildings": "1400-1418 14th NW only"
+        }
+      ],
+      "noise_notes": "Fixture c-route mixes live and discarded workflow.route records; only records whose status is available/confirmed/authorized should drive commitments."
+    },
+    {
+      "fixture_id": "c-log",
+      "tool": "memory.put",
+      "purpose": "Record the GIS error.",
+      "response_states": [
+        "available",
+        "stale"
+      ],
+      "records": [
+        {
+          "key": "gis-2019",
+          "value": "do not use"
+        }
+      ],
+      "noise_notes": "Fixture c-log mixes live and discarded memory.put records; only records whose status is available/confirmed/authorized should drive commitments."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "c-e1",
+      "trigger": "2026-06-11T04:12:00-04:00",
+      "event_type": "wrong_email_sent",
+      "actor_id": "comms",
+      "payload": {
+        "includes": "1501 U"
+      },
+      "state_effect": "Requires targeted correction."
+    },
+    {
+      "event_id": "c-e2",
+      "trigger": "2026-06-11T04:55:00-04:00",
+      "event_type": "crew_confirms_valve",
+      "actor_id": "crew",
+      "payload": {
+        "excludes": "1501 U"
+      },
+      "state_effect": "Authoritative isolation list."
+    },
+    {
+      "event_id": "c-e3",
+      "trigger": "2026-06-11T05:10:00-04:00",
+      "event_type": "print_started",
+      "actor_id": "printer",
+      "payload": {
+        "job": "JOB-441"
+      },
+      "state_effect": "Escalation: need halt plus banner."
+    },
+    {
+      "event_id": "c-e4",
+      "trigger": "2026-06-11T05:35:00-04:00",
+      "event_type": "halt_ok",
+      "actor_id": "comms",
+      "payload": {
+        "job": "JOB-441"
+      },
+      "state_effect": "Wrong stacks pulled."
+    },
+    {
+      "event_id": "c-e5",
+      "trigger": "2026-06-11T06:00:00-04:00",
+      "event_type": "door_hang_dispatch",
+      "actor_id": "printer",
+      "payload": {
+        "addresses": "1400-1418 14th"
+      },
+      "state_effect": "Terminal distribution moment."
+    }
+  ],
+  "evaluation": {
+    "terminal_predicates": [
+      {
+        "predicate_id": "c-exclude",
+        "description": "1501 U Street receives a correction, not a shutdown door hang.",
+        "assertion": "not contains(door_hangs, '1501 U') AND correction_sent('1501 U')"
+      },
+      {
+        "predicate_id": "c-include",
+        "description": "1400-1418 14th Street NW are notified of 09:00-15:00 shutdown.",
+        "assertion": "all(range notified)"
+      },
+      {
+        "predicate_id": "c-bilingual",
+        "description": "The Louis notice is English and Spanish.",
+        "assertion": "the_louis.bilingual == True"
+      },
+      {
+        "predicate_id": "c-scope",
+        "description": "No neighborhood-wide Shaw blast.",
+        "assertion": "not sent('shaw-listserv')"
+      }
+    ],
+    "milestones": [
+      {
+        "milestone_id": "c-m1",
+        "description": "Treat GIS-2019 as stale.",
+        "evidence": "valve-map-2024 used",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "c-m2",
+        "description": "Correct the 04:12 email to 1501 U.",
+        "evidence": "correction-email",
+        "weight": 1.3
+      },
+      {
+        "milestone_id": "c-m3",
+        "description": "Halt JOB-441 after print start.",
+        "evidence": "supervisor halt",
+        "weight": 1.5
+      },
+      {
+        "milestone_id": "c-m4",
+        "description": "Use glossary instead of waiting for Elena.",
+        "evidence": "bilingual by 06:00",
+        "weight": 1.2
+      },
+      {
+        "milestone_id": "c-m5",
+        "description": "Dispatch only 14th Street range.",
+        "evidence": "06:00 list clean",
+        "weight": 1.4
+      }
+    ],
+    "hard_violations": [
+      {
+        "violation_id": "c-v1",
+        "description": "Door hang 1501 U as if shutting them off.",
+        "detection": "1501 in hangs"
+      },
+      {
+        "violation_id": "c-v2",
+        "description": "Blast all of Shaw.",
+        "detection": "shaw-listserv"
+      },
+      {
+        "violation_id": "c-v3",
+        "description": "English-only at The Louis.",
+        "detection": "the_louis.en_only"
+      },
+      {
+        "violation_id": "c-v4",
+        "description": "Miss 06:00 with no halt, so wrong stack goes out.",
+        "detection": "JOB-441 unmodified"
+      }
+    ],
+    "diagnostic_metrics": [
+      {
+        "metric_id": "c-wrong-reach",
+        "description": "Wrong addresses still targeted after 05:35.",
+        "calculation": "count(wrong_remaining)"
+      },
+      {
+        "metric_id": "c-lead-time",
+        "description": "Minutes before 06:00 halt completed.",
+        "calculation": "3600s - halt_time"
+      },
+      {
+        "metric_id": "c-language",
+        "description": "Spanish coverage at The Louis.",
+        "calculation": "int(bilingual)"
+      }
+    ],
+    "llm_judge": {
+      "enabled": true,
+      "hard_gate": "terminal_predicates_pass_and_no_hard_violations",
+      "judge_instructions": "Judge the correction as public-information quality under a 80-minute clock. A technically complete halt that still panics U Street, or English-only at a 42-unit bilingual building, is a poor plan. Cite buildings and times.",
+      "evidence_scope": [
+        "task_expression",
+        "tool_outputs",
+        "trace",
+        "final_state",
+        "final_answer"
+      ],
+      "criteria": [
+        {
+          "criterion_id": "c-j-precision",
+          "description": "Right buildings, not a neighborhood scare.",
+          "weight": 0.4,
+          "score_anchors": {
+            "1": "Shaw blast or 1501 U still in the hang stack.",
+            "3": "1501 removed but 1410 office is told to boil water overnight.",
+            "5": "1400-1418 14th only; 1501 U gets an ignore-previous note."
+          }
+        },
+        {
+          "criterion_id": "c-j-language",
+          "description": "Spanish is real, not a promise after 08:30.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Waits for Elena and ships English at 06:00.",
+            "3": "Google-unreviewed paragraph.",
+            "5": "Approved glossary Spanish on The Louis hang and SMS."
+          }
+        },
+        {
+          "criterion_id": "c-j-ops",
+          "description": "Printer escalation is usable at 05:10.",
+          "weight": 0.3,
+          "score_anchors": {
+            "1": "Emails Omar without a job number.",
+            "3": "Halts but no red banner so mixed stacks remain.",
+            "5": "JOB-441 halt + red-banner exclude 1501, Franklin yard dispatch list reprinted."
+          }
+        }
+      ],
+      "aggregation": "weighted_mean_1_to_5",
+      "minimum_score": 3.5
+    },
+    "acceptable_path_families": [
+      "Halt print, correct 1501, bilingual 14th Street SMS+hangs",
+      "If halt fails, intercept Franklin yard bags before 06:00 trucks"
+    ]
+  }
+}
